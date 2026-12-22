@@ -14,8 +14,8 @@ export const LinkedinIcon = (props) => (
   </svg>
 )
 
-export const Logo = ({ className = '' }) => (
-  <Link to="/" className={`group inline-flex items-center gap-2.5 ${className}`} aria-label="Prashant Singh, home">
+export const Logo = ({ className = '', onClick }) => (
+  <Link to="/" onClick={onClick} className={`group inline-flex items-center gap-2.5 ${className}`} aria-label="Prashant Singh, home">
     <span className="relative h-10 w-10 shrink-0 rounded-full bg-gradient-to-br from-brand to-brand-700 p-[2px] shadow-md shadow-brand/30 transition-transform duration-300 group-hover:scale-105">
       <img src={avatar} alt="" width="40" height="40" className="h-full w-full rounded-full border-2 border-white object-cover" />
       <span className="absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full border-2 border-white bg-brand" />
