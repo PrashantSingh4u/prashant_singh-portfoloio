@@ -1,303 +1,200 @@
 import { useState } from 'react'
-import { Mail, Phone, MapPin, Send, Loader2, CheckCircle2, AlertCircle } from 'lucide-react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { AlertCircle, ArrowRight, CheckCircle2, Loader2, Mail, MapPin, Phone, Send } from 'lucide-react'
+import { GithubIcon, LinkedinIcon } from './Icons'
+import { profile } from '../data'
 
-// ==========================================
-// 💡 CONFIGURATION: paste your free access key below!
-// Get a key instantly at: https://web3forms.com/
-// ==========================================
-const WEB3FORMS_ACCESS_KEY = "2d949dc4-df4c-413e-a2f4-2f38e86919e1"
+// Web3Forms access key (public by design; it only allows sending to Prashant's inbox).
+const WEB3FORMS_ACCESS_KEY = '2d949dc4-df4c-413e-a2f4-2f38e86919e1'
+
+const empty = { name: '', email: '', message: '' }
+
+function PaperPlane() {
+  return (
+    <div className="pointer-events-none relative hidden h-40 sm:block" aria-hidden="true">
+      <svg viewBox="0 0 320 160" className="absolute inset-0 h-full w-full">
+        <path
+          d="M10,140 C70,150 90,90 140,105 C190,120 170,60 230,50"
+          fill="none"
+          stroke="#ff6a13"
+          strokeWidth="2.5"
+          strokeDasharray="7 7"
+          strokeLinecap="round"
+          className="dash-move"
+        />
+        <circle cx="140" cy="105" r="22" fill="none" stroke="#ff6a13" strokeWidth="2" strokeDasharray="5 6" opacity="0.6" />
+      </svg>
+      <svg viewBox="0 0 100 100" className="float-slow absolute top-0 right-6 h-28 w-28 drop-shadow-[0_14px_18px_rgba(255,106,19,0.35)]">
+        <polygon points="5,48 95,8 62,92 48,60" fill="#ff6a13" />
+        <polygon points="48,60 95,8 40,78" fill="#d94d00" />
+        <polygon points="5,48 48,60 95,8" fill="#ff9a5c" />
+      </svg>
+    </div>
+  )
+}
 
 export default function Contact() {
-  const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' })
-  const [loading, setLoading] = useState(false)
-  const [status, setStatus] = useState(null) // 'success', 'error', or 'key-missing'
+  const [form, setForm] = useState(empty)
   const [errors, setErrors] = useState({})
+  const [status, setStatus] = useState(null) // 'sending' | 'success' | 'error'
 
   const validate = () => {
-    const tempErrors = {}
-    if (!formData.name.trim()) tempErrors.name = 'Name is required'
-    if (!formData.email.trim()) {
-      tempErrors.email = 'Email is required'
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      tempErrors.email = 'Invalid email address'
-    }
-    if (!formData.subject.trim()) tempErrors.subject = 'Subject is required'
-    if (!formData.message.trim()) tempErrors.message = 'Message is required'
-    setErrors(tempErrors)
-    return Object.keys(tempErrors).length === 0
+    const e = {}
+    if (!form.name.trim()) e.name = 'Please enter your name'
+    if (!form.email.trim()) e.email = 'Please enter your email'
+    else if (!/^\S+@\S+\.\S+$/.test(form.email)) e.email = 'That email looks off'
+    if (!form.message.trim()) e.message = 'Please write a message'
+    setErrors(e)
+    return Object.keys(e).length === 0
   }
 
-  const handleSubmit = async (e) => {
+  const onChange = (e) => {
+    const { name, value } = e.target
+    setForm((f) => ({ ...f, [name]: value }))
+    if (errors[name]) setErrors((er) => ({ ...er, [name]: '' }))
+  }
+
+  const onSubmit = async (e) => {
     e.preventDefault()
     if (!validate()) return
-
-    // Check if the user has replaced the default access key
-    if (WEB3FORMS_ACCESS_KEY === "YOUR_ACCESS_KEY_HERE" || !WEB3FORMS_ACCESS_KEY.trim()) {
-      setStatus('key-missing')
-      return
-    }
-
-    setLoading(true)
-    setStatus(null)
-
+    setStatus('sending')
     try {
-      const response = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json"
-        },
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           access_key: WEB3FORMS_ACCESS_KEY,
-          name: formData.name,
-          email: formData.email,
-          subject: formData.subject,
-          message: formData.message,
-          from_name: `Portfolio Visitor: ${formData.name}`,
-          subject_line: `New message: ${formData.subject}`
-        })
+          subject: `Portfolio message from ${form.name}`,
+          from_name: 'Prashant Singh Portfolio',
+          name: form.name,
+          email: form.email,
+          message: form.message,
+        }),
       })
-
-      const result = await response.json()
-
-      if (result.success) {
+      const data = await res.json()
+      if (data.success) {
         setStatus('success')
-        setFormData({ name: '', email: '', subject: '', message: '' })
+        setForm(empty)
       } else {
         setStatus('error')
       }
-    } catch (err) {
-      console.error("Email submission error:", err)
+    } catch {
       setStatus('error')
-    } finally {
-      setLoading(false)
     }
   }
 
-  const handleChange = (e) => {
-    const { name, value } = e.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
-    // Clear error for that field when user types
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: '' }))
-    }
-  }
+  const contactRows = [
+    { icon: Mail, label: profile.email, href: `mailto:${profile.email}` },
+    { icon: Phone, label: profile.phone, href: profile.phoneHref },
+    { icon: MapPin, label: profile.location, href: null },
+  ]
 
   return (
-    <section id="contact" className="py-20 bg-transparent relative">
-      <div className="w-[92%] max-w-5xl mx-auto">
-        
-        {/* Section Header */}
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-extrabold font-heading text-zinc-900 dark:text-white mb-4">
-            Get in <span className="text-gradient">Touch</span>
-          </h2>
-          <p className="text-zinc-400 text-sm md:text-base max-w-md mx-auto">
-            Have an internship opportunity or a project in mind? Reach out and let's collaborate!
-          </p>
-          <div className="w-12 h-1 bg-primary mx-auto rounded-full mt-4" />
-        </div>
+    <section id="contact" className="relative pt-8 pb-20 lg:pb-24">
+      <div className="container-x">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.6 }}
+          className="card relative grid gap-10 overflow-hidden border-brand-100 bg-gradient-to-br from-white to-brand-50/60 p-6 sm:p-10 lg:grid-cols-2 lg:gap-12"
+        >
+          <div className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-brand/10 blur-2xl" />
 
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 items-stretch">
-          {/* Contact Details Info */}
-          <div className="md:col-span-5 flex flex-col justify-between space-y-8">
-            <div className="space-y-6">
-              <h3 className="text-xl font-bold font-heading text-zinc-900 dark:text-white">
-                Contact Information
-              </h3>
-              <p className="text-sm text-zinc-405 dark:text-zinc-400 leading-relaxed">
-                Feel free to email me, call me, or ping me on LinkedIn. I am generally responsive to queries within 24 hours.
-              </p>
+          {/* Info */}
+          <div className="relative">
+            <span className="eyebrow">Contact</span>
+            <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Get In Touch</h2>
+            <p className="mt-3 max-w-sm leading-relaxed text-zinc-600">
+              Have a project in mind, an internship or role to discuss, or just want to say hello? Feel free to reach out!
+            </p>
+
+            <ul className="mt-6 space-y-3.5">
+              {contactRows.map(({ icon: Icon, label, href }) => (
+                <li key={label}>
+                  {href ? (
+                    <a href={href} className="group inline-flex items-center gap-3 font-semibold text-ink">
+                      <span className="grid h-9 w-9 place-items-center rounded-full bg-brand-100 text-brand transition-colors group-hover:bg-brand group-hover:text-white">
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <span className="break-all transition-colors group-hover:text-brand">{label}</span>
+                    </a>
+                  ) : (
+                    <span className="inline-flex items-center gap-3 font-semibold text-ink">
+                      <span className="grid h-9 w-9 place-items-center rounded-full bg-brand-100 text-brand">
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      {label}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+
+            <div className="mt-6 flex gap-3">
+              <a href={profile.github} target="_blank" rel="noopener noreferrer" className="social-btn" aria-label="GitHub">
+                <GithubIcon className="h-[18px] w-[18px]" />
+              </a>
+              <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="social-btn" aria-label="LinkedIn">
+                <LinkedinIcon className="h-4 w-4" />
+              </a>
             </div>
 
-            <div className="space-y-6 flex-grow py-6 md:py-0">
-              {/* Email item */}
-              <div className="flex items-center space-x-4">
-                <div className="p-3.5 rounded-xl bg-primary/10 text-primary border border-primary/20 shrink-0">
-                  <Mail className="w-5 h-5" />
-                </div>
-                <div>
-                  <div className="text-[10px] font-bold text-zinc-400 dark:text-zinc-550 uppercase tracking-wider">Email Me</div>
-                  <a
-                    href="mailto:singhprashant8593@gmail.com"
-                    className="text-sm font-semibold text-zinc-800 dark:text-zinc-300 hover:text-primary transition-colors"
-                  >
-                    singhprashant8593@gmail.com
-                  </a>
-                </div>
-              </div>
-
-              {/* Phone item */}
-              <div className="flex items-center space-x-4">
-                <div className="p-3.5 rounded-xl bg-secondary/10 text-secondary border border-secondary/20 shrink-0">
-                  <Phone className="w-5 h-5" />
-                </div>
-                <div>
-                  <div className="text-[10px] font-bold text-zinc-400 dark:text-zinc-550 uppercase tracking-wider">Call Me</div>
-                  <a
-                    href="tel:+919555990193"
-                    className="text-sm font-semibold text-zinc-800 dark:text-zinc-300 hover:text-primary transition-colors"
-                  >
-                    +91-9555990193
-                  </a>
-                </div>
-              </div>
-
-              {/* Location item */}
-              <div className="flex items-center space-x-4">
-                <div className="p-3.5 rounded-xl bg-pink-505/10 text-pink-500 border border-pink-500/20 shrink-0">
-                  <MapPin className="w-5 h-5" />
-                </div>
-                <div>
-                  <div className="text-[10px] font-bold text-zinc-400 dark:text-zinc-550 uppercase tracking-wider">Location</div>
-                  <div className="text-sm font-semibold text-zinc-800 dark:text-zinc-300">
-                    Lucknow, Uttar Pradesh, India
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Access Key reminder alert */}
-            {WEB3FORMS_ACCESS_KEY === "YOUR_ACCESS_KEY_HERE" && (
-              <div className="p-4 rounded-xl border border-amber-500/20 bg-amber-500/5 text-amber-500 text-xs flex items-start space-x-2.5">
-                <AlertCircle className="w-4.5 h-4.5 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold">Setup Required:</span> Paste your Web3Forms key in <code className="bg-zinc-800 px-1 py-0.5 rounded text-[10px] text-zinc-200">Contact.jsx</code> on line 9 to receive submissions directly.
-                </div>
-              </div>
-            )}
+            <PaperPlane />
           </div>
 
-          {/* Contact Form Card */}
-          <div className="md:col-span-7">
-            <div className="p-6 md:p-8 rounded-2xl border border-zinc-200/50 dark:border-zinc-800/50 glass shadow-sm">
-              
-              {status === 'success' ? (
-                <div className="flex flex-col items-center justify-center text-center py-12 space-y-4 animate-in fade-in duration-300">
-                  <CheckCircle2 className="w-16 h-16 text-emerald-500 animate-bounce" />
-                  <h3 className="text-xl font-bold font-heading text-zinc-900 dark:text-white">Message Sent Successfully!</h3>
-                  <p className="text-sm text-zinc-500 dark:text-zinc-400 max-w-xs">
-                    Thank you! Your message has been sent. Prashant will receive it in his inbox and respond to you shortly.
-                  </p>
-                </div>
+          {/* Form */}
+          <form onSubmit={onSubmit} noValidate className="relative flex flex-col justify-center gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="name" className="sr-only">Your Name</label>
+                <input id="name" name="name" value={form.name} onChange={onChange} placeholder="Your Name" autoComplete="name" className="field" aria-invalid={!!errors.name} />
+                {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name}</p>}
+              </div>
+              <div>
+                <label htmlFor="email" className="sr-only">Your Email</label>
+                <input id="email" name="email" type="email" value={form.email} onChange={onChange} placeholder="Your Email" autoComplete="email" className="field" aria-invalid={!!errors.email} />
+                {errors.email && <p className="mt-1 text-xs text-red-500">{errors.email}</p>}
+              </div>
+            </div>
+            <div>
+              <label htmlFor="message" className="sr-only">Your Message</label>
+              <textarea id="message" name="message" value={form.message} onChange={onChange} placeholder="Your Message" rows={7} className="field resize-none" aria-invalid={!!errors.message} />
+              {errors.message && <p className="mt-1 text-xs text-red-500">{errors.message}</p>}
+            </div>
+
+            <button type="submit" disabled={status === 'sending'} className="btn-primary w-full !py-3.5 text-[15px] disabled:opacity-70">
+              {status === 'sending' ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" /> Sending…
+                </>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  
-                  {status === 'key-missing' && (
-                    <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-500 text-xs flex items-center space-x-2">
-                      <AlertCircle className="w-4 h-4 shrink-0" />
-                      <span>Form disabled: Paste your Web3Forms key on line 9 of <code className="bg-zinc-800/50 px-1 py-0.5 rounded font-mono">Contact.jsx</code> to enable emails.</span>
-                    </div>
-                  )}
-
-                  {status === 'error' && (
-                    <div className="p-3.5 rounded-xl border border-red-500/30 bg-red-500/10 text-red-500 text-xs flex items-center space-x-2">
-                      <AlertCircle className="w-4 h-4 shrink-0" />
-                      <span>Failed to send. Please check your internet connection or email setting.</span>
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {/* Name input */}
-                    <div className="space-y-1.5">
-                      <label htmlFor="name" className="text-xs font-semibold text-zinc-700 dark:text-zinc-350">
-                        Name
-                      </label>
-                      <input
-                        type="text"
-                        id="name"
-                        name="name"
-                        value={formData.name}
-                        onChange={handleChange}
-                        className={`w-full px-4 py-2.5 rounded-xl border bg-white dark:bg-zinc-900/50 text-zinc-800 dark:text-white text-sm outline-none transition-all duration-200 focus:border-primary ${
-                          errors.name ? 'border-red-500' : 'border-zinc-200/50 dark:border-zinc-805'
-                        }`}
-                        placeholder="John Doe"
-                      />
-                      {errors.name && <span className="text-[10px] text-red-500 font-medium">{errors.name}</span>}
-                    </div>
-
-                    {/* Email input */}
-                    <div className="space-y-1.5">
-                      <label htmlFor="email" className="text-xs font-semibold text-zinc-700 dark:text-zinc-350">
-                        Email Address
-                      </label>
-                      <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        value={formData.email}
-                        onChange={handleChange}
-                        className={`w-full px-4 py-2.5 rounded-xl border bg-white dark:bg-zinc-900/50 text-zinc-800 dark:text-white text-sm outline-none transition-all duration-200 focus:border-primary ${
-                          errors.email ? 'border-red-500' : 'border-zinc-200/50 dark:border-zinc-805'
-                        }`}
-                        placeholder="john@example.com"
-                      />
-                      {errors.email && <span className="text-[10px] text-red-500 font-medium">{errors.email}</span>}
-                    </div>
-                  </div>
-
-                  {/* Subject input */}
-                  <div className="space-y-1.5">
-                    <label htmlFor="subject" className="text-xs font-semibold text-zinc-700 dark:text-zinc-350">
-                      Subject
-                    </label>
-                    <input
-                      type="text"
-                      id="subject"
-                      name="subject"
-                      value={formData.subject}
-                      onChange={handleChange}
-                      className={`w-full px-4 py-2.5 rounded-xl border bg-white dark:bg-zinc-900/50 text-zinc-800 dark:text-white text-sm outline-none transition-all duration-200 focus:border-primary ${
-                        errors.subject ? 'border-red-500' : 'border-zinc-200/50 dark:border-zinc-805'
-                      }`}
-                      placeholder="Collaboration opportunity..."
-                    />
-                    {errors.subject && <span className="text-[10px] text-red-500 font-medium">{errors.subject}</span>}
-                  </div>
-
-                  {/* Message input */}
-                  <div className="space-y-1.5">
-                    <label htmlFor="message" className="text-xs font-semibold text-zinc-700 dark:text-zinc-350">
-                      Message
-                    </label>
-                    <textarea
-                      id="message"
-                      name="message"
-                      value={formData.message}
-                      onChange={handleChange}
-                      rows="4"
-                      className={`w-full px-4 py-2.5 rounded-xl border bg-white dark:bg-zinc-900/50 text-zinc-805 dark:text-white text-sm outline-none transition-all duration-200 focus:border-primary resize-none ${
-                        errors.message ? 'border-red-500' : 'border-zinc-200/50 dark:border-zinc-805'
-                      }`}
-                      placeholder="Write your message here..."
-                    />
-                    {errors.message && <span className="text-[10px] text-red-500 font-medium">{errors.message}</span>}
-                  </div>
-
-                  {/* Submit button */}
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="w-full flex items-center justify-center space-x-2 px-6 py-3 rounded-xl bg-primary hover:bg-primary-dark disabled:bg-primary/50 text-white font-medium text-sm transition-all duration-200 shadow cursor-pointer mt-2"
-                  >
-                    {loading ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Sending message...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Send className="w-4 h-4" />
-                        <span>Send Message</span>
-                      </>
-                    )}
-                  </button>
-                </form>
+                <>
+                  <Send className="h-4 w-4" /> Send Message <ArrowRight className="h-4 w-4" />
+                </>
               )}
-            </div>
-          </div>
-        </div>
+            </button>
+
+            <AnimatePresence>
+              {(status === 'success' || status === 'error') && (
+                <motion.p
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  role="status"
+                  className={`flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium ${
+                    status === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'
+                  }`}
+                >
+                  {status === 'success' ? <CheckCircle2 className="h-4 w-4" /> : <AlertCircle className="h-4 w-4" />}
+                  {status === 'success'
+                    ? "Thanks! Your message is on its way. I'll reply soon."
+                    : `Something went wrong. Please email me at ${profile.email}.`}
+                </motion.p>
+              )}
+            </AnimatePresence>
+          </form>
+        </motion.div>
       </div>
     </section>
   )

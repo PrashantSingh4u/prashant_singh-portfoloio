@@ -1,143 +1,84 @@
-import { GraduationCap, Calendar, MapPin, Award, BookOpen } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { ArrowRight, Check, Code2, FolderOpen, GraduationCap, Trophy } from 'lucide-react'
+import { DotGrid, Swoosh } from './Decor'
+import { aboutPoints, stats } from '../data'
+import photo from '../assets/prashantpic.jpeg'
 
-const educationData = [
-  {
-    institution: 'Babu Banarasi Das University',
-    location: 'Lucknow, India',
-    degree: 'Bachelor of Technology - Computer Science Engineering',
-    duration: 'August 2023 - July 2027',
-    gradeType: 'GPA',
-    gradeValue: '7.8',
-    courses: [
-      'Operating Systems',
-      'Data Structures',
-      'Artificial Intelligence',
-      'Software Engineering',
-      'Networking',
-      'Databases',
-      'Web Technologies'
-    ]
-  },
-  {
-    institution: 'HAL School Korwa',
-    location: 'Amethi, Uttar Pradesh',
-    degree: 'Intermediate (Class XII)',
-    duration: 'April 2022 - Feb 2023',
-    gradeType: 'Percentage',
-    gradeValue: '72%',
-    courses: ['Mathematics', 'Physics', 'Chemistry']
-  },
-  {
-    institution: 'HAL School Korwa',
-    location: 'Amethi, Uttar Pradesh',
-    degree: 'High School (Class X)',
-    duration: 'April 2020 - March 2021',
-    gradeType: 'Percentage',
-    gradeValue: '87.6%',
-    courses: ['Mathematics', 'Science', 'Social Studies']
-  }
-]
+const statIcons = { cap: GraduationCap, folder: FolderOpen, trophy: Trophy, code: Code2 }
+
+const reveal = {
+  initial: { opacity: 0, y: 30 },
+  whileInView: { opacity: 1, y: 0 },
+  viewport: { once: true, amount: 0.25 },
+  transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
+}
 
 export default function About() {
   return (
-    <section id="about" className="py-20 relative overflow-hidden bg-zinc-50 dark:bg-zinc-950/40">
-      <div className="w-[92%] max-w-5xl mx-auto">
-        {/* Section Title */}
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-extrabold font-heading text-zinc-900 dark:text-white mb-4">
-            About <span className="text-gradient">Me</span>
-          </h2>
-          <div className="w-12 h-1 bg-primary mx-auto rounded-full" />
-        </div>
+    <section id="about" className="relative py-14 lg:py-16">
+      <Swoosh className="pointer-events-none absolute top-0 left-0 -z-10 hidden h-[520px] w-[150px] md:block lg:w-[210px]" />
+      <DotGrid className="absolute right-8 bottom-6 hidden lg:block" cols={6} rows={3} />
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Bio Description */}
-          <div className="lg:col-span-5 space-y-6">
-            <h3 className="text-xl md:text-2xl font-bold font-heading text-zinc-900 dark:text-white flex items-center space-x-2">
-              <GraduationCap className="w-6 h-6 text-primary" />
-              <span>Academic & Tech Journey</span>
-            </h3>
-            <p className="text-zinc-600 dark:text-zinc-400 text-sm md:text-base leading-relaxed">
-              I am a final-year Computer Science Engineering student with a solid understanding of software development lifecycle concepts. My passion lies in engineering web products that incorporate custom microservices, responsive frontends, and backend intelligence.
-            </p>
-            <p className="text-zinc-600 dark:text-zinc-400 text-sm md:text-base leading-relaxed">
-              Throughout my B.Tech, I've built projects that explore artificial intelligence APIs, backend validation schemas, and database speedups. I am always excited to learn new tools, participate in hackathons, and contribute to software workspaces.
-            </p>
-            
-            {/* Quick Metrics */}
-            <div className="grid grid-cols-2 gap-4 pt-4">
-              <div className="p-4 rounded-xl glass border border-zinc-200/50 dark:border-zinc-800/50">
-                <div className="text-2xl md:text-3xl font-extrabold text-primary font-heading">7.8</div>
-                <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">B.Tech GPA</div>
-              </div>
-              <div className="p-4 rounded-xl glass border border-zinc-200/50 dark:border-zinc-800/50">
-                <div className="text-2xl md:text-3xl font-extrabold text-secondary font-heading">4+</div>
-                <div className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">Hackathons Joined</div>
-              </div>
-            </div>
+      <div className="container-x grid items-center gap-12 lg:grid-cols-[0.85fr_1.25fr_1fr] lg:gap-10">
+        {/* Photo card */}
+        <motion.div {...reveal} className="relative mx-auto w-full max-w-[300px]">
+          <div className="absolute inset-0 translate-x-3 translate-y-3 rounded-[28px] bg-gradient-to-br from-brand to-brand-600" />
+          <div className="relative overflow-hidden rounded-[28px] border-[6px] border-white bg-brand-50 shadow-xl">
+            <img src={photo} alt="Prashant Singh" className="aspect-[4/5] w-full object-cover object-[50%_25%]" loading="lazy" />
+            <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/45 to-transparent" />
+            <span className="absolute right-4 bottom-3 -rotate-6 font-script text-4xl font-bold text-white drop-shadow-md">
+              Developer
+            </span>
           </div>
+        </motion.div>
 
-          {/* Education Timeline */}
-          <div className="lg:col-span-7 space-y-8">
-            <h3 className="text-xl md:text-2xl font-bold font-heading text-zinc-900 dark:text-white flex items-center space-x-2 mb-2">
-              <BookOpen className="w-5 h-5 text-primary" />
-              <span>Education Timeline</span>
-            </h3>
+        {/* Text */}
+        <motion.div {...reveal} transition={{ ...reveal.transition, delay: 0.1 }}>
+          <span className="eyebrow">About Me</span>
+          <h2 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Get to Know Me</h2>
+          <p className="mt-4 leading-relaxed text-zinc-600">
+            I&apos;m a Computer Science Engineering student at <strong className="text-ink">Babu Banarasi Das University</strong>{' '}
+            and a Web Developer at <strong className="text-ink">Alightway Solutions</strong>. I love turning ideas into live
+            products, from <strong className="text-brand">Nokbyte</strong>, a QR &amp; NFC review platform for local businesses,
+            to <strong className="text-brand">JobNed</strong>, an AI recruitment platform running on the edge.
+          </p>
+          <ul className="mt-5 space-y-2.5">
+            {aboutPoints.map((point) => (
+              <li key={point} className="flex items-center gap-2.5 text-[15px] text-zinc-700">
+                <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand text-white">
+                  <Check className="h-3 w-3" strokeWidth={3.5} />
+                </span>
+                {point}
+              </li>
+            ))}
+          </ul>
+          <a href="#contact" className="btn-outline-brand mt-7">
+            Let&apos;s Connect <ArrowRight className="h-4 w-4" />
+          </a>
+        </motion.div>
 
-            <div className="relative pl-6 border-l border-zinc-300 dark:border-zinc-850 space-y-8">
-              {educationData.map((edu, idx) => (
-                <div key={idx} className="relative group">
-                  {/* Timeline Point */}
-                  <div className="absolute -left-[31px] top-1.5 w-4.5 h-4.5 rounded-full border-4 border-zinc-50 dark:border-zinc-950 bg-primary group-hover:scale-125 transition-transform duration-200 shadow" />
-                  
-                  {/* Card Content */}
-                  <div className="p-5 rounded-xl glass hover:shadow-md transition-all duration-200 border border-zinc-200/50 dark:border-zinc-800/50">
-                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                      <h4 className="text-lg font-bold text-zinc-900 dark:text-white font-heading">
-                        {edu.institution}
-                      </h4>
-                      <span className="inline-flex items-center space-x-1 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary dark:text-primary-light">
-                        {edu.gradeType}: {edu.gradeValue}
-                      </span>
-                    </div>
-
-                    <div className="text-sm font-medium text-zinc-700 dark:text-zinc-350 mb-3">
-                      {edu.degree}
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-500 dark:text-zinc-400 mb-4">
-                      <div className="flex items-center space-x-1">
-                        <Calendar className="w-3.5 h-3.5" />
-                        <span>{edu.duration}</span>
-                      </div>
-                      <div className="flex items-center space-x-1">
-                        <MapPin className="w-3.5 h-3.5" />
-                        <span>{edu.location}</span>
-                      </div>
-                    </div>
-
-                    {/* Courses details */}
-                    <div>
-                      <div className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 mb-2">
-                        Relevant Courses:
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {edu.courses.map((course, cIdx) => (
-                          <span
-                            key={cIdx}
-                            className="text-[10px] md:text-xs px-2 py-0.5 rounded bg-zinc-200/50 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-medium border border-zinc-300/20"
-                          >
-                            {course}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+        {/* Stats */}
+        <motion.div
+          {...reveal}
+          transition={{ ...reveal.transition, delay: 0.2 }}
+          className="card grid grid-cols-2 gap-3 p-3"
+        >
+          {stats.map(({ value, label, icon }) => {
+            const Icon = statIcons[icon]
+            return (
+              <div
+                key={label}
+                className="group flex flex-col items-center rounded-xl border border-zinc-100 bg-white px-3 py-6 text-center transition-all duration-300 hover:-translate-y-1 hover:border-brand/30 hover:shadow-lg hover:shadow-brand/10"
+              >
+                <span className="grid h-12 w-12 place-items-center rounded-xl bg-brand-50 text-brand transition-colors group-hover:bg-brand group-hover:text-white">
+                  <Icon className="h-6 w-6" />
+                </span>
+                <span className="mt-3 font-heading text-3xl font-extrabold">{value}</span>
+                <span className="mt-0.5 text-[13px] font-medium text-zinc-500">{label}</span>
+              </div>
+            )
+          })}
+        </motion.div>
       </div>
     </section>
   )

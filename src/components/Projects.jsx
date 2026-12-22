@@ -1,347 +1,250 @@
-import { useState } from 'react'
-import { FolderGit2, Bot, ReceiptText, Eye, X, CheckCircle2, Cpu } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, X } from 'lucide-react'
+import { GithubIcon } from './Icons'
+import ProjectArt from './ProjectArt'
+import { profile, projects } from '../data'
 
-// Custom brand SVGs for compatibility
-const ChromeIcon = (props) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
-    <circle cx="12" cy="12" r="10" />
-    <circle cx="12" cy="12" r="4" />
-    <line x1="21.17" x2="12" y1="8" y2="8" />
-    <line x1="3.95" x2="8.54" y1="6.06" y2="14" />
-    <line x1="10.88" x2="15.46" y1="21.94" y2="14" />
-  </svg>
-)
+const FEATURED_COUNT = 3
 
-const projectsData = [
-  {
-    id: 'yojna-mitra',
-    title: 'Yojna Mitra',
-    subtitle: 'AI-Powered Government Scheme Eligibility Platform',
-    category: 'Full-Stack / AI',
-    icon: Bot,
-    color: 'text-violet-500 bg-violet-500/10 border-violet-500/20',
-    tags: ['React.js', 'Node.js', 'PostgreSQL', 'Gemini API', 'Google Translate API', 'NLP'],
-    bullets: [
-      'Developed a full-stack web platform to help users identify eligible government schemes based on personalized inputs.',
-      'Integrated an AI-powered chatbot using Gemini API for real-time query resolution and user assistance.',
-      'Implemented eligibility filtering and backend validation logic to improve recommendation accuracy.',
-      'Designed RESTful APIs and optimized database queries for scalable performance and faster response times.',
-      'Added multilingual support using Google Translate API to improve accessibility.'
-    ],
-    demoPreview: {
-      type: 'chat',
-      title: 'Yojna Mitra Bot Preview',
-      messages: [
-        { sender: 'user', text: 'Am I eligible for farm subsidies in Uttar Pradesh?' },
-        { sender: 'bot', text: 'Based on your farm size (< 2 hectares) and state (UP), you are eligible for the PM-KISAN Samman Nidhi and UP Fasal Rin Mochan Yojna. Would you like me to guide you through the application process?' }
-      ]
+function Preview({ project, className = '' }) {
+  return (
+    <div className={`relative overflow-hidden bg-zinc-100 ${className}`}>
+      {project.image ? (
+        <img
+          src={project.image}
+          alt={`${project.title} website screenshot`}
+          loading="lazy"
+          className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+        />
+      ) : (
+        <div className="h-full w-full transition-transform duration-500 group-hover:scale-105">
+          <ProjectArt type={project.art} />
+        </div>
+      )}
+      {project.live && (
+        <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold tracking-wide text-emerald-700 shadow">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" /> LIVE
+        </span>
+      )}
+    </div>
+  )
+}
+
+function ProjectCard({ project, onOpen, index }) {
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.5, delay: index * 0.08 }}
+      className="group flex flex-col overflow-hidden rounded-2xl bg-white text-ink shadow-xl ring-1 ring-white/10 transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-brand/25"
+    >
+      <button type="button" onClick={() => onOpen(project)} className="block text-left" aria-label={`Open ${project.title} details`}>
+        <Preview project={project} className="aspect-[16/9]" />
+      </button>
+      <div className="flex flex-1 flex-col p-4">
+        <h3 className="text-lg font-bold">{project.title}</h3>
+        <p className="mt-0.5 text-[13px] leading-snug text-zinc-500">{project.subtitle}</p>
+        <div className="mt-auto flex h-12 items-end justify-between">
+          <button
+            type="button"
+            onClick={() => onOpen(project)}
+            className="inline-flex items-center gap-1 text-[13px] font-bold text-brand transition-all group-hover:gap-2"
+          >
+            View Project <ArrowRight className="h-3.5 w-3.5" />
+          </button>
+          {project.url && (
+            <a
+              href={project.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="grid h-8 w-8 place-items-center rounded-full bg-brand-50 text-brand transition-colors hover:bg-brand hover:text-white"
+              aria-label={`Visit ${project.title}`}
+            >
+              <ArrowUpRight className="h-4 w-4" />
+            </a>
+          )}
+        </div>
+      </div>
+    </motion.article>
+  )
+}
+
+function ProjectModal({ project, onClose }) {
+  useEffect(() => {
+    if (!project) return
+    const onKey = (e) => e.key === 'Escape' && onClose()
+    document.addEventListener('keydown', onKey)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prev
     }
-  },
-  {
-    id: 'ai-blog-summarizer',
-    title: 'AI Blog Summarizer',
-    subtitle: 'Chrome Extension for Long-Form Blogs',
-    category: 'Extension / NLP',
-    icon: ChromeIcon,
-    color: 'text-cyan-500 bg-cyan-500/10 border-cyan-500/20',
-    tags: ['JavaScript', 'Chrome Extension APIs', 'NLP'],
-    bullets: [
-      'Built a Chrome extension that generates concise summaries of long-form blog content using NLP techniques.',
-      'Implemented content extraction, text preprocessing, and API integration for automated summarization.',
-      'Developed efficient communication between background and content scripts using Chrome Extension APIs.',
-      'Optimized tokenization and text-cleaning pipelines to improve summary quality and reduce latency.',
-      'Enhanced user productivity by enabling quick extraction of key insights from lengthy articles.'
-    ],
-    demoPreview: {
-      type: 'summarizer',
-      title: 'Summarizer Popup Preview',
-      original: 'Natural Language Processing (NLP) is a subfield of computer science and artificial intelligence concerned with the interactions between computers and human languages, in particular how to program computers to process and analyze large amounts of natural language data. The challenges in natural language processing frequently involve speech recognition, natural-language understanding, and natural-language generation.',
-      summary: 'NLP connects computers with human language. Key challenges include speech recognition, understanding, and generation of text.'
-    }
-  },
-  {
-    id: 'invoice-generator',
-    title: 'Invoice Generator',
-    subtitle: 'Automated Billing Web Application',
-    category: 'Full-Stack',
-    icon: ReceiptText,
-    color: 'text-pink-500 bg-pink-500/10 border-pink-500/20',
-    tags: ['React.js', 'Node.js', 'MySQL', 'Gemini API', 'PDF Generation'],
-    bullets: [
-      'Developed a web-based invoice management system for creating, customizing, and exporting professional invoices.',
-      'Implemented automated tax calculation, real-time total computation, and PDF generation features.',
-      'Designed secure form validation and database management for invoice storage and retrieval.',
-      'Built reusable UI components to improve maintainability and user experience.',
-      'Optimized backend workflows for invoice processing, rendering, and data consistency.'
-    ],
-    demoPreview: {
-      type: 'invoice',
-      title: 'Generated Invoice Preview',
-      invoiceNo: 'INV-2026-001',
-      items: [
-        { desc: 'Web Development Services', qty: 1, rate: 800, total: 800 },
-        { desc: 'AI Chatbot Integration', qty: 1, rate: 450, total: 450 }
-      ],
-      tax: '18%',
-      total: 1475
-    }
-  }
-]
-
-export default function Projects() {
-  const [filter, setFilter] = useState('All')
-  const [activeProject, setActiveProject] = useState(null)
-
-  const categories = ['All', 'Full-Stack', 'AI', 'Extension']
-
-  const filteredProjects = projectsData.filter((project) => {
-    if (filter === 'All') return true
-    if (filter === 'AI') return project.category.includes('AI') || project.tags.includes('Gemini API') || project.tags.includes('NLP')
-    if (filter === 'Full-Stack') return project.category.includes('Full-Stack')
-    if (filter === 'Extension') return project.category.includes('Extension')
-    return true
-  })
+  }, [project, onClose])
 
   return (
-    <section id="projects" className="py-20 bg-zinc-50 dark:bg-zinc-950/40 relative">
-      <div className="w-[92%] max-w-5xl mx-auto">
-        
-        {/* Section Header */}
-        <div className="text-center mb-12">
-          <h2 className="text-3xl md:text-4xl font-extrabold font-heading text-zinc-900 dark:text-white mb-4">
-            Featured <span className="text-gradient">Projects</span>
-          </h2>
-          <p className="text-zinc-600 dark:text-zinc-400 text-sm md:text-base max-w-lg mx-auto">
-            A selection of platforms, tools, and integrations built using React, Node, SQL, and AI APIs.
-          </p>
-          <div className="w-12 h-1 bg-primary mx-auto rounded-full mt-4" />
-        </div>
-
-        {/* Filter Tabs */}
-        <div className="flex flex-wrap items-center justify-center gap-2 mb-12">
-          {categories.map((cat) => (
+    <AnimatePresence>
+      {project && (
+        <motion.div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm sm:items-center sm:p-6"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+        >
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="project-modal-title"
+            initial={{ opacity: 0, y: 40, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 40, scale: 0.97 }}
+            transition={{ type: 'spring', damping: 28, stiffness: 320 }}
+            onClick={(e) => e.stopPropagation()}
+            className="relative max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
+          >
             <button
-              key={cat}
-              onClick={() => setFilter(cat)}
-              className={`px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 ${
-                filter === cat
-                  ? 'bg-primary text-white shadow-sm'
-                  : 'bg-white dark:bg-zinc-900 border border-zinc-200/50 dark:border-zinc-800/50 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800/50'
-              }`}
+              type="button"
+              onClick={onClose}
+              className="absolute top-3 right-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-white/95 text-ink shadow-md transition-colors hover:bg-brand hover:text-white"
+              aria-label="Close"
             >
-              {cat}
+              <X className="h-4 w-4" />
             </button>
-          ))}
-        </div>
 
-        {/* Projects Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredProjects.map((project) => {
-            const Icon = project.icon
-            return (
-              <div
-                key={project.id}
-                className="flex flex-col rounded-2xl border border-zinc-200/50 dark:border-zinc-800/50 glass hover:shadow-xl transition-all duration-300 overflow-hidden"
-              >
-                {/* Visual Header */}
-                <div className="p-6 pb-2 flex items-center justify-between">
-                  <div className={`p-3 rounded-2xl border ${project.color}`}>
-                    <Icon className="w-6 h-6" />
-                  </div>
-                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-400">
-                    {project.category}
-                  </span>
-                </div>
+            <Preview project={project} className="aspect-[16/8]" />
 
-                {/* Content */}
-                <div className="p-6 pt-2 flex-grow">
-                  <h3 className="text-xl font-bold font-heading text-zinc-900 dark:text-white mb-2">
-                    {project.title}
-                  </h3>
-                  <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-6 line-clamp-3">
-                    {project.subtitle}
-                  </p>
+            <div className="p-6 sm:p-8">
+              <span className="eyebrow">{project.subtitle}</span>
+              <h3 id="project-modal-title" className="mt-1 text-2xl font-extrabold sm:text-3xl">
+                {project.title}
+              </h3>
+              <p className="mt-3 leading-relaxed text-zinc-600">{project.summary}</p>
 
-                  {/* Tags */}
-                  <div className="flex flex-wrap gap-1.5 mb-6">
-                    {project.tags.slice(0, 3).map((tag, tIdx) => (
-                      <span
-                        key={tIdx}
-                        className="text-[10px] px-2 py-0.5 rounded-md bg-primary/10 text-primary dark:text-primary-light font-medium"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                    {project.tags.length > 3 && (
-                      <span className="text-[10px] px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-805 text-zinc-500 font-medium">
-                        +{project.tags.length - 3} more
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {/* Action button */}
-                <div className="p-6 pt-0 mt-auto border-t border-zinc-200/20 dark:border-zinc-800/20">
-                  <button
-                    onClick={() => setActiveProject(project)}
-                    className="w-full flex items-center justify-center space-x-2 px-4 py-2.5 rounded-xl border border-primary text-primary hover:bg-primary hover:text-white font-medium text-sm transition-all duration-200 cursor-pointer"
-                  >
-                    <Eye className="w-4 h-4" />
-                    <span>View Details</span>
-                  </button>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-
-        {/* Project Details Modal */}
-        {activeProject && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-            <div className="relative w-full max-w-3xl max-h-[85vh] overflow-y-auto rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-8 shadow-2xl animate-in fade-in zoom-in-95 duration-200">
-              
-              {/* Close Button */}
-              <button
-                onClick={() => setActiveProject(null)}
-                className="absolute top-4 right-4 p-2 rounded-xl text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-850 hover:text-zinc-850 dark:hover:text-white transition-colors cursor-pointer"
-                aria-label="Close modal"
-              >
-                <X className="w-5 h-5" />
-              </button>
-
-              {/* Modal Header */}
-              <div className="flex items-center space-x-4 mb-6">
-                <div className={`p-4 rounded-2xl border ${activeProject.color}`}>
-                  <activeProject.icon className="w-8 h-8" />
-                </div>
-                <div>
-                  <h3 className="text-2xl md:text-3xl font-extrabold font-heading text-zinc-900 dark:text-white">
-                    {activeProject.title}
-                  </h3>
-                  <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                    {activeProject.subtitle}
-                  </p>
-                </div>
-              </div>
-
-              {/* Tech Stack list */}
-              <div className="mb-6">
-                <h4 className="text-xs font-semibold text-zinc-550 dark:text-zinc-400 uppercase tracking-wider mb-2">
-                  Technology Stack
-                </h4>
-                <div className="flex flex-wrap gap-2">
-                  {activeProject.tags.map((tag, tIdx) => (
-                    <span
-                      key={tIdx}
-                      className="text-xs px-3 py-1 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-300 font-semibold border border-zinc-200/50 dark:border-zinc-800/50"
-                    >
-                      {tag}
+              <h4 className="mt-6 text-sm font-bold tracking-wide text-zinc-400 uppercase">What I built</h4>
+              <ul className="mt-3 space-y-2.5">
+                {project.highlights.map((h) => (
+                  <li key={h} className="flex gap-2.5 text-[15px] leading-relaxed text-zinc-700">
+                    <span className="mt-1 grid h-4.5 w-4.5 shrink-0 place-items-center rounded-full bg-brand text-white">
+                      <Check className="h-3 w-3" strokeWidth={3.5} />
                     </span>
-                  ))}
-                </div>
+                    {h}
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-6 flex flex-wrap gap-2">
+                {project.tags.map((t) => (
+                  <span key={t} className="rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
+                    {t}
+                  </span>
+                ))}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
-                {/* Description Bullets */}
-                <div className="md:col-span-7 space-y-4">
-                  <h4 className="text-xs font-semibold text-zinc-550 dark:text-zinc-400 uppercase tracking-wider">
-                    Key Implementations
-                  </h4>
-                  <ul className="space-y-3">
-                    {activeProject.bullets.map((bullet, bIdx) => (
-                      <li key={bIdx} className="flex items-start space-x-2.5 text-sm text-zinc-600 dark:text-zinc-350 leading-relaxed">
-                        <CheckCircle2 className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                        <span>{bullet}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Simulated Interactive UI Preview */}
-                <div className="md:col-span-5 space-y-4">
-                  <h4 className="text-xs font-semibold text-zinc-550 dark:text-zinc-400 uppercase tracking-wider flex items-center space-x-1.5">
-                    <Cpu className="w-3.5 h-3.5 text-secondary" />
-                    <span>Interactive Preview</span>
-                  </h4>
-                  
-                  <div className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/50 p-4 shadow-sm overflow-hidden">
-                    <div className="text-[10px] font-bold text-zinc-400 dark:text-zinc-500 uppercase tracking-wider mb-3 pb-2 border-b border-zinc-200/50 dark:border-zinc-800/50">
-                      {activeProject.demoPreview.title}
-                    </div>
-
-                    {/* Chat Bot Preview UI */}
-                    {activeProject.demoPreview.type === 'chat' && (
-                      <div className="space-y-3 text-xs">
-                        {activeProject.demoPreview.messages.map((msg, mIdx) => (
-                          <div
-                            key={mIdx}
-                            className={`flex flex-col p-2.5 rounded-xl max-w-[90%] ${
-                              msg.sender === 'user'
-                                ? 'bg-primary/10 text-primary-dark dark:text-primary-light self-end ml-auto'
-                                : 'bg-white dark:bg-zinc-800 border border-zinc-200/50 dark:border-zinc-700/50 text-zinc-700 dark:text-zinc-350'
-                            }`}
-                          >
-                            <span className="font-semibold text-[10px] mb-1 opacity-70">
-                              {msg.sender === 'user' ? 'YOU' : 'YOJNA MITRA BOT'}
-                            </span>
-                            <p>{msg.text}</p>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {/* Summarizer Extension UI */}
-                    {activeProject.demoPreview.type === 'summarizer' && (
-                      <div className="space-y-3 text-xs">
-                        <div className="p-2 rounded bg-zinc-200/40 dark:bg-zinc-800/40 text-zinc-500">
-                          <span className="font-bold block text-[9px] mb-1">ORIGINAL WEB ARTICLE:</span>
-                          <p className="line-clamp-3 italic">"{activeProject.demoPreview.original}"</p>
-                        </div>
-                        <div className="p-2.5 rounded-xl border border-cyan-500/20 bg-cyan-500/5 text-zinc-800 dark:text-zinc-300">
-                          <span className="font-bold text-cyan-500 block text-[9px] mb-1">SUMMARIZED TEXT:</span>
-                          <p>{activeProject.demoPreview.summary}</p>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* Invoice Creator UI */}
-                    {activeProject.demoPreview.type === 'invoice' && (
-                      <div className="space-y-2 text-[10px] text-zinc-650 dark:text-zinc-350">
-                        <div className="flex justify-between border-b border-zinc-200/50 dark:border-zinc-800/50 pb-2">
-                          <span className="font-bold">INVOICE: {activeProject.demoPreview.invoiceNo}</span>
-                          <span className="text-zinc-400">Date: 2026-06-18</span>
-                        </div>
-                        <table className="w-full text-left">
-                          <thead>
-                            <tr className="text-zinc-400">
-                              <th className="font-medium">Item</th>
-                              <th className="text-right font-medium">Qty</th>
-                              <th className="text-right font-medium">Amt</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {activeProject.demoPreview.items.map((item, iIdx) => (
-                              <tr key={iIdx} className="border-b border-zinc-200/20 dark:border-zinc-800/20">
-                                <td className="py-1 max-w-[80px] truncate">{item.desc}</td>
-                                <td className="text-right py-1">{item.qty}</td>
-                                <td className="text-right py-1">${item.total}</td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                        <div className="flex justify-between font-bold text-zinc-900 dark:text-white pt-2 border-t border-zinc-200/50 dark:border-zinc-800/50">
-                          <span>TOTAL (incl. GST):</span>
-                          <span>${activeProject.demoPreview.total}</span>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
+              <div className="mt-7 flex flex-wrap gap-3">
+                {project.url && (
+                  <a href={project.url} target="_blank" rel="noopener noreferrer" className="btn-primary">
+                    {project.live ? `Visit ${project.urlLabel}` : project.urlLabel} <ArrowUpRight className="h-4 w-4" />
+                  </a>
+                )}
+                <button type="button" onClick={onClose} className="btn-outline">
+                  Close
+                </button>
               </div>
             </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  )
+}
+
+export default function Projects() {
+  const [selected, setSelected] = useState(null)
+  const [showAll, setShowAll] = useState(false)
+  const closeModal = useCallback(() => setSelected(null), [])
+
+  const featured = projects.slice(0, FEATURED_COUNT)
+  const more = projects.slice(FEATURED_COUNT)
+
+  return (
+    <section id="projects" className="relative py-12 lg:py-16">
+      <div className="mx-auto w-full max-w-[1240px] px-3 sm:px-5">
+        <div className="relative overflow-hidden rounded-[32px] bg-ink px-6 py-12 text-white sm:px-10 lg:rounded-[44px] lg:px-12 lg:py-14">
+          {/* Glow + accents */}
+          <div className="pointer-events-none absolute -top-32 -left-24 h-80 w-80 rounded-full bg-brand/30 blur-3xl" />
+          <div className="pointer-events-none absolute -right-20 -bottom-32 h-80 w-80 rounded-full bg-brand/20 blur-3xl" />
+
+          <div className="relative grid gap-10 lg:grid-cols-[0.9fr_2.6fr] lg:items-center lg:gap-8">
+            <motion.div
+              initial={{ opacity: 0, x: -24 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6 }}
+            >
+              <span className="eyebrow">My Work</span>
+              <h2 className="mt-2 text-4xl leading-[1.05] font-extrabold tracking-tight sm:text-5xl">
+                Featured
+                <br />
+                Projects
+              </h2>
+              <p className="mt-4 max-w-xs text-[15px] leading-relaxed text-zinc-300">
+                Real products with real users: two of them live on the web today.
+              </p>
+              <button type="button" onClick={() => setShowAll((v) => !v)} className="btn-primary mt-7" aria-expanded={showAll}>
+                {showAll ? 'Show Less' : 'Explore All Projects'}
+                {showAll ? <ChevronDown className="h-4 w-4 rotate-180" /> : <ArrowRight className="h-4 w-4" />}
+              </button>
+            </motion.div>
+
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {featured.map((p, i) => (
+                <ProjectCard key={p.id} project={p} index={i} onOpen={setSelected} />
+              ))}
+            </div>
           </div>
-        )}
+
+          <AnimatePresence initial={false}>
+            {showAll && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.4 }}
+                className="relative overflow-hidden"
+              >
+                <div className="grid pt-5 lg:grid-cols-[0.9fr_2.6fr] lg:gap-8">
+                  <div className="hidden lg:block" />
+                  <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    {more.map((p, i) => (
+                      <ProjectCard key={p.id} project={p} index={i} onOpen={setSelected} />
+                    ))}
+                    <a
+                      href={profile.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex min-h-[260px] flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-white/20 p-6 text-center transition-colors hover:border-brand hover:bg-white/5"
+                    >
+                      <span className="grid h-14 w-14 place-items-center rounded-full bg-white/10 transition-colors group-hover:bg-brand">
+                        <GithubIcon className="h-7 w-7" />
+                      </span>
+                      <span className="text-lg font-bold">More on GitHub</span>
+                      <span className="text-sm text-zinc-400">Games, scrapers, hackathon builds and experiments</span>
+                      <span className="inline-flex items-center gap-1 text-sm font-bold text-brand">
+                        PrashantSingh4u <ArrowUpRight className="h-4 w-4" />
+                      </span>
+                    </a>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
       </div>
+
+      <ProjectModal project={selected} onClose={closeModal} />
     </section>
   )
 }

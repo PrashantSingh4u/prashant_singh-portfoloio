@@ -1,132 +1,127 @@
-import { useState, useEffect } from 'react'
-import { Menu, X, Sun, Moon, Sparkles } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { Download, Menu, X } from 'lucide-react'
+import { Logo } from './Icons'
+import { profile } from '../data'
 
-const navItems = [
-  { label: 'Home', href: '#home' },
-  { label: 'About', href: '#about' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Awards', href: '#awards' },
-  { label: 'Contact', href: '#contact' },
+const links = [
+  { id: 'home', label: 'Home' },
+  { id: 'about', label: 'About' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'linkedin', label: 'LinkedIn' },
+  { id: 'contact', label: 'Contact' },
 ]
 
-export default function Navbar({ darkMode, setDarkMode }) {
-  const [isOpen, setIsOpen] = useState(false)
+export default function Navbar() {
+  const [active, setActive] = useState('home')
   const [scrolled, setScrolled] = useState(false)
-  const [activeSection, setActiveSection] = useState('home')
+  const [open, setOpen] = useState(false)
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20)
+    const onScroll = () => setScrolled(window.scrollY > 12)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
 
-      // Section intersection detection
-      const sections = navItems.map(item => document.getElementById(item.href.replace('#', '')))
-      const scrollPosition = window.scrollY + 150
+    // Highlight the section that sits in the upper-middle of the viewport.
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(entry.target.id)
+        })
+      },
+      { rootMargin: '-40% 0px -55% 0px' }
+    )
+    links.forEach(({ id }) => {
+      const el = document.getElementById(id)
+      if (el) observer.observe(el)
+    })
 
-      for (const section of sections) {
-        if (section) {
-          const top = section.offsetTop
-          const height = section.offsetHeight
-          if (scrollPosition >= top && scrollPosition < top + height) {
-            setActiveSection(section.id)
-            break
-          }
-        }
-      }
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      observer.disconnect()
     }
-
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
   return (
-    <nav
-      className={`fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-5xl rounded-2xl transition-all duration-300 ${
-        scrolled
-          ? 'glass shadow-lg py-3 px-6'
-          : 'bg-transparent py-5 px-6 border-b border-transparent'
+    <header
+      className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
+        scrolled ? 'bg-white/85 shadow-[0_6px_24px_-12px_rgba(0,0,0,0.15)] backdrop-blur-lg' : 'bg-transparent'
       }`}
     >
-      <div className="flex items-center justify-between">
-        {/* Logo */}
-        <a href="#home" className="flex items-center space-x-2 text-xl font-bold font-heading tracking-tight text-zinc-900 dark:text-white">
-          <Sparkles className="w-5 h-5 text-primary" />
-          <span>Prashant<span className="text-primary font-medium">.</span></span>
-        </a>
+      <nav className="container-x flex h-[72px] items-center justify-between gap-4" aria-label="Main">
+        <Logo />
 
-        {/* Desktop Menu */}
-        <div className="hidden md:flex items-center space-x-6">
-          {navItems.map(item => {
-            const sectionId = item.href.replace('#', '')
-            const isActive = activeSection === sectionId
-            return (
+        <ul className="hidden items-center gap-1 rounded-full lg:flex">
+          {links.map(({ id, label }) => (
+            <li key={id} className="relative">
               <a
-                key={item.href}
-                href={item.href}
-                className={`text-sm font-medium transition-colors hover:text-primary ${
-                  isActive
-                    ? 'text-primary dark:text-primary'
-                    : 'text-zinc-650 dark:text-zinc-400'
+                href={`#${id}`}
+                className={`relative z-10 block rounded-full px-4 py-2 text-[13px] font-semibold transition-colors ${
+                  active === id ? 'text-white' : 'text-zinc-700 hover:text-brand'
                 }`}
               >
-                {item.label}
+                {label}
               </a>
-            )
-          })}
+              {active === id && (
+                <motion.span
+                  layoutId="nav-pill"
+                  className="absolute inset-0 rounded-full bg-gradient-to-r from-brand to-brand-600 shadow-md shadow-brand/30"
+                  transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                />
+              )}
+            </li>
+          ))}
+        </ul>
 
-          {/* Theme Toggle */}
+        <div className="flex items-center gap-2">
+          <a href={profile.resume} download className="btn-primary hidden !px-5 !py-2.5 sm:inline-flex">
+            Download CV <Download className="h-4 w-4" />
+          </a>
           <button
-            onClick={() => setDarkMode(!darkMode)}
-            className="p-2 rounded-xl text-zinc-605 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-            aria-label="Toggle dark mode"
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            className="grid h-10 w-10 place-items-center rounded-full border border-zinc-200 bg-white lg:hidden"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
           >
-            {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
+      </nav>
 
-        {/* Mobile Action Controls */}
-        <div className="flex items-center space-x-2 md:hidden">
-          <button
-            onClick={() => setDarkMode(!darkMode)}
-            className="p-2 rounded-xl text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-            aria-label="Toggle dark mode"
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="overflow-hidden border-t border-zinc-100 bg-white lg:hidden"
           >
-            {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
-
-          <button
-            onClick={() => setIsOpen(!isOpen)}
-            className="p-2 rounded-xl text-zinc-900 dark:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-            aria-label="Open navigation menu"
-          >
-            {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Drawer */}
-      {isOpen && (
-        <div className="md:hidden mt-3 p-4 rounded-xl glass flex flex-col space-y-3 shadow-xl">
-          {navItems.map(item => {
-            const sectionId = item.href.replace('#', '')
-            const isActive = activeSection === sectionId
-            return (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => setIsOpen(false)}
-                className={`py-2 px-3 text-sm font-medium rounded-lg transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800 hover:text-primary ${
-                  isActive
-                    ? 'text-primary bg-primary/10'
-                    : 'text-zinc-600 dark:text-zinc-400'
-                }`}
-              >
-                {item.label}
-              </a>
-            )
-          })}
-        </div>
-      )}
-    </nav>
+            <ul className="container-x flex flex-col gap-1 py-4">
+              {links.map(({ id, label }) => (
+                <li key={id}>
+                  <a
+                    href={`#${id}`}
+                    onClick={() => setOpen(false)}
+                    className={`block rounded-xl px-4 py-3 text-sm font-semibold ${
+                      active === id ? 'bg-brand-50 text-brand' : 'text-zinc-700'
+                    }`}
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
+              <li className="pt-2">
+                <a href={profile.resume} download className="btn-primary w-full">
+                  Download CV <Download className="h-4 w-4" />
+                </a>
+              </li>
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
   )
 }

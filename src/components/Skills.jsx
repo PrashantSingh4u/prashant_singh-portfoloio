@@ -1,110 +1,55 @@
-import { Code2, Layers, Wrench, Brain, Server, Users } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { Atom, BarChart3, Code2, Database, Layers } from 'lucide-react'
+import { GithubIcon } from './Icons'
+import { skills } from '../data'
 
-const skillCategories = [
-  {
-    title: 'Languages',
-    icon: Code2,
-    color: 'text-violet-500 bg-violet-500/10 border-violet-500/20',
-    hoverGlow: 'hover:border-violet-500/50 hover:shadow-violet-500/10',
-    skills: ['Python', 'PHP', 'C++', 'JavaScript', 'SQL', 'Java']
-  },
-  {
-    title: 'Frameworks',
-    icon: Layers,
-    color: 'text-cyan-500 bg-cyan-500/10 border-cyan-500/20',
-    hoverGlow: 'hover:border-cyan-500/50 hover:shadow-cyan-500/10',
-    skills: ['React.js', 'Node.js', 'Express.js', 'Django', 'Scikit-learn']
-  },
-  {
-    title: 'Tools & Databases',
-    icon: Wrench,
-    color: 'text-pink-500 bg-pink-500/10 border-pink-500/20',
-    hoverGlow: 'hover:border-pink-500/50 hover:shadow-pink-500/10',
-    skills: ['Git', 'PostgreSQL', 'MySQL', 'SQLite', 'MongoDB']
-  },
-  {
-    title: 'Platforms',
-    icon: Server,
-    color: 'text-amber-500 bg-amber-500/10 border-amber-500/20',
-    hoverGlow: 'hover:border-amber-500/50 hover:shadow-amber-500/10',
-    skills: ['GitHub', 'Docker', 'VS Code', 'Postman']
-  },
-  {
-    title: 'Core Concepts',
-    icon: Brain,
-    color: 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20',
-    hoverGlow: 'hover:border-emerald-500/50 hover:shadow-emerald-500/10',
-    skills: [
-      'Data Structures & Algorithms',
-      'Object-Oriented Programming (OOPs)',
-      'Operating Systems',
-      'DBMS',
-      'Computer Networks',
-      'System Design'
-    ]
-  },
-  {
-    title: 'Soft Skills',
-    icon: Users,
-    color: 'text-indigo-500 bg-indigo-500/10 border-indigo-500/20',
-    hoverGlow: 'hover:border-indigo-500/50 hover:shadow-indigo-500/10',
-    skills: [
-      'Leadership',
-      'Event Management',
-      'Technical Writing',
-      'Public Speaking',
-      'Time Management'
-    ]
-  }
-]
+const icons = { code: Code2, atom: Atom, database: Database, github: GithubIcon, layers: Layers, chart: BarChart3 }
 
 export default function Skills() {
   return (
-    <section id="skills" className="py-20 relative overflow-hidden bg-transparent">
-      {/* Decorative blurred background lights */}
-      <div className="absolute top-1/4 right-0 w-80 h-80 rounded-full bg-primary/5 blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 left-0 w-80 h-80 rounded-full bg-secondary/5 blur-3xl pointer-events-none" />
-
-      <div className="w-[92%] max-w-5xl mx-auto relative z-10">
-        {/* Section Title */}
-        <div className="text-center mb-16">
-          <h2 className="text-3xl md:text-4xl font-extrabold font-heading text-zinc-900 dark:text-white mb-4">
-            Skills & <span className="text-gradient">Proficiencies</span>
+    <section id="skills" className="relative py-12 lg:py-14">
+      <div className="container-x">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.5 }}
+          className="text-center"
+        >
+          <h2 className="inline-flex items-center gap-2.5 text-3xl font-extrabold tracking-tight sm:text-4xl">
+            <span className="inline-block h-3.5 w-3.5 rounded-full border-[3px] border-brand bg-white" />
+            My Skills
           </h2>
-          <div className="w-12 h-1 bg-primary mx-auto rounded-full" />
-        </div>
+          <p className="mt-2 text-zinc-500">Technologies and tools I work with</p>
+        </motion.div>
 
-        {/* Skills Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {skillCategories.map((category, idx) => {
-            const Icon = category.icon
+        <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+          {skills.map(({ title, icon, items }, i) => {
+            const Icon = icons[icon]
             return (
-              <div
-                key={idx}
-                className={`p-6 rounded-2xl border border-zinc-200/50 dark:border-zinc-800/50 glass hover:shadow-lg transition-all duration-300 group ${category.hoverGlow}`}
+              <motion.div
+                key={title}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.45, delay: i * 0.06 }}
+                className="card group relative flex flex-col items-center px-4 py-6 text-center transition-all duration-300 hover:-translate-y-1.5 hover:border-brand/30 hover:shadow-xl hover:shadow-brand/10"
               >
-                {/* Header info */}
-                <div className="flex items-center space-x-3 mb-6">
-                  <div className={`p-2.5 rounded-xl border ${category.color}`}>
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <h3 className="text-lg font-bold text-zinc-900 dark:text-white font-heading">
-                    {category.title}
-                  </h3>
-                </div>
-
-                {/* Badges list */}
-                <div className="flex flex-wrap gap-2">
-                  {category.skills.map((skill, sIdx) => (
+                <span className="grid h-14 w-14 place-items-center rounded-full bg-brand-50 text-brand transition-all duration-300 group-hover:scale-110 group-hover:bg-brand group-hover:text-white">
+                  <Icon className="h-7 w-7" />
+                </span>
+                <h3 className="mt-4 text-[15px] font-bold">{title}</h3>
+                <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+                  {items.map((item) => (
                     <span
-                      key={sIdx}
-                      className="text-xs px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800/50 text-zinc-800 dark:text-zinc-350 hover:bg-primary/10 hover:text-primary dark:hover:bg-primary/20 dark:hover:text-primary-light border border-zinc-200/30 dark:border-zinc-750 transition-all duration-200"
+                      key={item}
+                      className="rounded-full bg-zinc-50 px-2.5 py-1 text-[11.5px] font-medium text-zinc-600 ring-1 ring-zinc-100 transition-colors group-hover:bg-brand-50 group-hover:text-brand-700 group-hover:ring-brand/15"
                     >
-                      {skill}
+                      {item}
                     </span>
                   ))}
                 </div>
-              </div>
+              </motion.div>
             )
           })}
         </div>

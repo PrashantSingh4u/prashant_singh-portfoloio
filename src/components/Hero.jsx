@@ -1,170 +1,174 @@
-import { useState, useEffect } from 'react'
-import { Mail, Phone, ArrowRight, FileText } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { ArrowRight, Mail, Phone, MapPin } from 'lucide-react'
+import { GithubIcon, LinkedinIcon } from './Icons'
+import { Blob, Cube, DotGrid } from './Decor'
+import { profile } from '../data'
+import photo from '../assets/prashantpic.jpeg'
 
-// Custom brand SVGs for compatibility
-const GithubIcon = (props) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
-    <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
-    <path d="M9 18c-4.51 2-5-2-7-2" />
-  </svg>
-)
-
-const LinkedinIcon = (props) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
-    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-    <rect width="4" height="12" x="2" y="9" />
-    <circle cx="4" cy="4" r="2" />
-  </svg>
-)
-
-const roles = [
-  'Full-Stack Developer',
-  'AI Platform Creator',
-  'CSE Undergrad',
-  'Software Engineer'
-]
+const fadeUp = (delay = 0) => ({
+  initial: { opacity: 0, y: 24 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] },
+})
 
 export default function Hero() {
   const [roleIndex, setRoleIndex] = useState(0)
-  const [displayedText, setDisplayedText] = useState('')
-  const [isDeleting, setIsDeleting] = useState(false)
-  const [mousePos, setMousePos] = useState({ x: 0, y: 0 })
 
-  // Typewriter effect logic
   useEffect(() => {
-    let timer
-    const currentRole = roles[roleIndex]
-    
-    const tick = () => {
-      if (!isDeleting) {
-        setDisplayedText(currentRole.substring(0, displayedText.length + 1))
-        if (displayedText.length === currentRole.length) {
-          // Finished typing, wait before deleting
-          timer = setTimeout(() => setIsDeleting(true), 1500)
-        } else {
-          timer = setTimeout(tick, 100)
-        }
-      } else {
-        setDisplayedText(currentRole.substring(0, displayedText.length - 1))
-        if (displayedText.length === 0) {
-          setIsDeleting(false)
-          setRoleIndex((prev) => (prev + 1) % roles.length)
-        } else {
-          timer = setTimeout(tick, 50)
-        }
-      }
-    }
-
-    if (!timer) {
-      timer = setTimeout(tick, isDeleting ? 50 : 100)
-    }
-
-    return () => clearTimeout(timer)
-  }, [displayedText, isDeleting, roleIndex])
-
-  // Mouse position tracking for moving gradient background
-  useEffect(() => {
-    const handleMouseMove = (e) => {
-      setMousePos({ x: e.clientX, y: e.clientY })
-    }
-    window.addEventListener('mousemove', handleMouseMove)
-    return () => window.removeEventListener('mousemove', handleMouseMove)
+    const t = setInterval(() => setRoleIndex((i) => (i + 1) % profile.roles.length), 2600)
+    return () => clearInterval(t)
   }, [])
 
+  const [accent, rest] = profile.roles[roleIndex]
+
   return (
-    <section
-      id="home"
-      className="relative min-h-[90vh] flex items-center justify-center pt-24 pb-16 overflow-hidden"
-    >
-      {/* Interactive mouse radial glow */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-20 dark:opacity-30 transition-all duration-300 hidden md:block"
-        style={{
-          background: `radial-gradient(600px circle at ${mousePos.x}px ${mousePos.y}px, rgba(139, 92, 246, 0.15), transparent 80%)`
-        }}
-      />
+    <section id="home" className="relative overflow-hidden pt-[104px] pb-12 lg:pt-[120px] lg:pb-16">
+      {/* Background decoration */}
+      <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_80%_20%,#ffe6d4_0%,transparent_70%)]" />
+      <DotGrid className="absolute top-24 left-4 hidden md:block" cols={5} rows={4} />
+      <DotGrid className="absolute top-32 right-6 hidden md:block" cols={5} rows={4} />
 
-      {/* Floating decorative elements */}
-      <div className="absolute top-20 left-10 w-72 h-72 rounded-full bg-primary/10 blur-3xl animate-float-1 pointer-events-none" />
-      <div className="absolute bottom-20 right-10 w-80 h-80 rounded-full bg-secondary/10 blur-3xl animate-float-2 pointer-events-none" />
+      <div className="container-x grid items-center gap-14 lg:grid-cols-[1.05fr_1fr] lg:gap-8">
+        {/* Left: intro */}
+        <div className="relative z-10">
+          <motion.span
+            {...fadeUp(0)}
+            className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-700 shadow-sm"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+            </span>
+            Available for Opportunities
+          </motion.span>
 
-      <div className="w-[92%] max-w-5xl mx-auto flex flex-col items-center text-center relative z-10">
-        
-        {/* Available for Internships Badge */}
-        <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-semibold glass text-primary dark:text-primary mb-6 shadow-sm">
-          <span className="w-2 h-2 rounded-full bg-primary animate-ping" />
-          <span>Available for Internships & Projects</span>
+          <motion.h1
+            {...fadeUp(0.08)}
+            className="mt-6 text-[44px] leading-[1.02] font-extrabold tracking-tight sm:text-6xl lg:text-[68px]"
+          >
+            Hi, I&apos;m
+            <br />
+            Prashant{' '}
+            <span className="bg-gradient-to-r from-brand to-brand-600 bg-clip-text text-transparent">Singh</span>
+          </motion.h1>
+
+          <motion.p {...fadeUp(0.16)} className="mt-4 h-[40px] font-heading text-2xl font-bold sm:text-[30px]">
+            I&apos;m a{' '}
+            <AnimatePresence mode="wait">
+              <motion.span
+                key={roleIndex}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -14 }}
+                transition={{ duration: 0.35 }}
+                className="inline-block"
+              >
+                <span className="text-brand">{accent}</span> {rest}
+              </motion.span>
+            </AnimatePresence>
+          </motion.p>
+
+          <motion.p {...fadeUp(0.24)} className="mt-5 max-w-lg text-base leading-relaxed text-zinc-600 sm:text-[17px]">
+            {profile.tagline}
+          </motion.p>
+
+          <motion.div {...fadeUp(0.32)} className="mt-8 flex flex-wrap gap-3">
+            <a href="#projects" className="btn-primary">
+              View My Projects <ArrowRight className="h-4 w-4" />
+            </a>
+            <a href="#contact" className="btn-outline">
+              Contact Me <Mail className="h-4 w-4" />
+            </a>
+          </motion.div>
+
+          <motion.div {...fadeUp(0.4)} className="mt-8 flex items-center gap-3">
+            <a href={profile.github} target="_blank" rel="noopener noreferrer" className="social-btn" aria-label="GitHub">
+              <GithubIcon className="h-[18px] w-[18px]" />
+            </a>
+            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="social-btn" aria-label="LinkedIn">
+              <LinkedinIcon className="h-4 w-4" />
+            </a>
+            <a href={`mailto:${profile.email}`} className="social-btn" aria-label="Email">
+              <Mail className="h-[18px] w-[18px]" />
+            </a>
+            <a href={profile.phoneHref} className="social-btn" aria-label="Phone">
+              <Phone className="h-4 w-4" />
+            </a>
+            <span className="ml-2 hidden items-center gap-1.5 text-sm font-medium text-zinc-500 sm:inline-flex">
+              <MapPin className="h-4 w-4 text-brand" /> {profile.location}
+            </span>
+          </motion.div>
         </div>
 
-        {/* Title */}
-        <h1 className="text-5xl md:text-7xl font-extrabold font-heading tracking-tight text-zinc-900 dark:text-white mb-4">
-          Hi, I am <span className="text-gradient">Prashant Singh</span>
-        </h1>
+        {/* Right: photo composition */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.92 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.8, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+          className="relative mx-auto aspect-square w-full max-w-[460px] lg:max-w-[520px]"
+        >
+          {/* Orange blob behind */}
+          <Blob className="absolute inset-0 h-full w-full drop-shadow-[0_30px_40px_rgba(255,106,19,0.35)]" />
 
-        {/* Typed Subheading */}
-        <h2 className="text-2xl md:text-3xl font-semibold text-zinc-700 dark:text-zinc-300 min-h-[40px] mb-6">
-          I'm a <span className="text-primary typing-cursor">{displayedText}</span>
-        </h2>
+          {/* Orbit ring */}
+          <svg viewBox="0 0 600 600" className="absolute -inset-[8%] h-[116%] w-[116%]" aria-hidden="true">
+            <ellipse
+              cx="300"
+              cy="330"
+              rx="290"
+              ry="105"
+              fill="none"
+              stroke="#ff6a13"
+              strokeWidth="5"
+              transform="rotate(-18 300 330)"
+            />
+          </svg>
 
-        {/* Bio */}
-        <p className="text-zinc-600 dark:text-zinc-400 max-w-2xl text-base md:text-lg mb-8 leading-relaxed">
-          I am a Computer Science Engineering student at Babu Banarasi Das University. 
-          Passionate about building intelligent web applications, writing full-stack systems, 
-          and integrating cutting-edge AI pipelines to solve real-world problems.
-        </p>
+          {/* Photo */}
+          <div className="absolute inset-[11%] overflow-hidden rounded-[46%_54%_50%_50%/52%_48%_52%_48%] border-[6px] border-white shadow-2xl">
+            <img
+              src={photo}
+              alt="Portrait of Prashant Singh"
+              className="h-full w-full scale-[1.08] object-cover object-[50%_30%]"
+              fetchPriority="high"
+            />
+          </div>
 
-        {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-10 w-full sm:w-auto">
-          <a
-            href="#projects"
-            className="flex items-center justify-center space-x-2 px-6 py-3 w-full sm:w-auto rounded-xl bg-primary hover:bg-primary-dark text-white font-medium shadow-md hover:shadow-lg transition-all duration-200"
-          >
-            <span>View Projects</span>
-            <ArrowRight className="w-4 h-4" />
-          </a>
-          <a
-            href="#contact"
-            className="flex items-center justify-center space-x-2 px-6 py-3 w-full sm:w-auto rounded-xl glass hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-800 dark:text-white font-medium transition-all duration-200"
-          >
-            <span>Contact Me</span>
-          </a>
-        </div>
+          {/* Floating code tile */}
+          <div className="float-slow absolute top-[6%] left-[2%] grid h-16 w-16 -rotate-12 place-items-center rounded-2xl bg-ink font-mono text-xl font-bold text-white shadow-xl sm:h-20 sm:w-20 sm:text-2xl">
+            &lt;/&gt;
+          </div>
 
-        {/* Contact/Resume Details */}
-        <div className="flex flex-wrap items-center justify-center gap-6 text-sm text-zinc-600 dark:text-zinc-400 border-t border-zinc-200/50 dark:border-zinc-800/50 pt-8 w-full">
-          <a
-            href="mailto:singhprashant8593@gmail.com"
-            className="flex items-center space-x-2 hover:text-primary transition-colors"
-          >
-            <Mail className="w-4 h-4 text-primary" />
-            <span>singhprashant8593@gmail.com</span>
-          </a>
-          <a
-            href="tel:+919555990193"
-            className="flex items-center space-x-2 hover:text-primary transition-colors"
-          >
-            <Phone className="w-4 h-4 text-primary" />
-            <span>+91-9555990193</span>
-          </a>
-          <a
-            href="https://github.com/PrashantSingh4u"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center space-x-2 hover:text-primary transition-colors"
-          >
-            <GithubIcon className="w-4.5 h-4.5 text-primary" />
-            <span>GitHub</span>
-          </a>
-          <a
-            href="https://linkedin.com/in/prashantsingh4u"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center space-x-2 hover:text-primary transition-colors"
-          >
-            <LinkedinIcon className="w-4.5 h-4.5 text-primary" />
-            <span>LinkedIn</span>
-          </a>
-        </div>
+          {/* Floating mini editor */}
+          <div className="float-med absolute right-[-2%] bottom-[14%] w-36 rounded-xl bg-ink p-3 shadow-2xl sm:w-44">
+            <div className="mb-2 flex gap-1">
+              <span className="h-2 w-2 rounded-full bg-red-400" />
+              <span className="h-2 w-2 rounded-full bg-amber-400" />
+              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+            </div>
+            <div className="space-y-1.5">
+              <div className="h-1.5 w-[70%] rounded bg-brand" />
+              <div className="h-1.5 w-[90%] rounded bg-sky-400/80" />
+              <div className="h-1.5 w-[55%] rounded bg-emerald-400/80" />
+              <div className="h-1.5 w-[80%] rounded bg-zinc-500" />
+              <div className="h-1.5 w-[40%] rounded bg-brand/70" />
+            </div>
+          </div>
+
+          {/* Badge */}
+          <div className="absolute bottom-[3%] left-[4%] flex items-center gap-2.5 rounded-2xl bg-white px-3.5 py-2.5 shadow-xl">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-50 text-lg">🏆</span>
+            <div className="leading-tight">
+              <p className="text-xs font-bold">Hackathon Winner</p>
+              <p className="text-[11px] text-zinc-500">Kalpathon · IEEE</p>
+            </div>
+          </div>
+
+          <Cube className="float-med absolute top-[30%] left-[-4%]" size={30} />
+          <Cube className="float-slow absolute top-[14%] right-[2%]" size={26} />
+          <Cube className="float-med absolute right-[8%] bottom-[-2%]" size={38} />
+        </motion.div>
       </div>
     </section>
   )
