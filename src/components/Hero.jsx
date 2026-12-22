@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowRight, Mail, Phone, MapPin } from 'lucide-react'
+import { ArrowRight, Briefcase, Mail, Phone, MapPin } from 'lucide-react'
 import { GithubIcon, LinkedinIcon } from './Icons'
+import { Link } from '../router'
 import { Blob, Cube, DotGrid } from './Decor'
 import { profile } from '../data'
 import photo from '../assets/prashantpic.jpeg'
@@ -34,13 +35,14 @@ export default function Hero() {
         <div className="relative z-10">
           <motion.span
             {...fadeUp(0)}
-            className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-700 shadow-sm"
+            className="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white py-1.5 pr-3.5 pl-1.5 text-xs font-semibold text-zinc-700 shadow-sm"
           >
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-brand-50 text-brand">
+              <Briefcase className="h-3.5 w-3.5" />
             </span>
-            Available for Opportunities
+            Web Developer at Alightway
+            <span className="text-zinc-300">·</span>
+            <span className="text-zinc-500">B.Tech CSE &apos;27</span>
           </motion.span>
 
           <motion.h1
@@ -74,12 +76,12 @@ export default function Hero() {
           </motion.p>
 
           <motion.div {...fadeUp(0.32)} className="mt-8 flex flex-wrap gap-3">
-            <a href="#projects" className="btn-primary">
+            <Link to="/projects" className="btn-primary">
               View My Projects <ArrowRight className="h-4 w-4" />
-            </a>
-            <a href="#contact" className="btn-outline">
+            </Link>
+            <Link to="/contact" className="btn-outline">
               Contact Me <Mail className="h-4 w-4" />
-            </a>
+            </Link>
           </motion.div>
 
           <motion.div {...fadeUp(0.4)} className="mt-8 flex items-center gap-3">

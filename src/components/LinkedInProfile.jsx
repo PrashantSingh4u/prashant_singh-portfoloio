@@ -215,30 +215,37 @@ export default function LinkedInProfile() {
           </div>
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 30, rotate: 1.5 }}
-          whileInView={{ opacity: 1, y: 0, rotate: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="relative"
-        >
-          <Blob className="pointer-events-none absolute -top-10 -right-10 -z-10 h-56 w-56 opacity-90 sm:h-72 sm:w-72" path="b" />
-          <div className="pointer-events-none absolute -bottom-8 -left-8 -z-10 h-40 w-40 rounded-full bg-[#0a66c2]/10 blur-2xl" />
-
-          <a
-            href={profile.linkedin}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
-            aria-label="Open Prashant Singh's LinkedIn profile"
-          >
-            <BrowserFrame />
-            <span className="absolute -bottom-5 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-semibold whitespace-nowrap text-white shadow-xl transition-colors group-hover:bg-[#0a66c2]">
-              View full profile <ArrowUpRight className="h-3.5 w-3.5" />
-            </span>
-          </a>
-        </motion.div>
+        <LinkedInFrame />
       </div>
     </section>
+  )
+}
+
+// The clickable browser-window frame with the LinkedIn-style profile card.
+export function LinkedInFrame({ className = '' }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 30, rotate: 1.5 }}
+      whileInView={{ opacity: 1, y: 0, rotate: 0 }}
+      viewport={{ once: true, amount: 0.25 }}
+      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      className={`relative ${className}`}
+    >
+      <Blob className="pointer-events-none absolute -top-10 -right-10 -z-10 h-56 w-56 opacity-90 sm:h-72 sm:w-72" path="b" />
+      <div className="pointer-events-none absolute -bottom-8 -left-8 -z-10 h-40 w-40 rounded-full bg-[#0a66c2]/10 blur-2xl" />
+
+      <a
+        href={profile.linkedin}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="group block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+        aria-label="Open Prashant Singh's LinkedIn profile"
+      >
+        <BrowserFrame />
+        <span className="absolute -bottom-5 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-ink px-4 py-2 text-xs font-semibold whitespace-nowrap text-white shadow-xl transition-colors group-hover:bg-[#0a66c2]">
+          View full profile <ArrowUpRight className="h-3.5 w-3.5" />
+        </span>
+      </a>
+    </motion.div>
   )
 }

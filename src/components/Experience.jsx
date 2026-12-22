@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowLeft, ArrowRight, Briefcase, GraduationCap, Rocket, School, Trophy } from 'lucide-react'
+import { Link } from '../router'
 import { awards, journey } from '../data'
 
-const icons = { briefcase: Briefcase, cap: GraduationCap, rocket: Rocket, school: School }
+const icons = { briefcase: Briefcase, cap: GraduationCap, rocket: Rocket, school: School, trophy: Trophy }
 
 function Timeline() {
   return (
@@ -47,6 +48,10 @@ function Timeline() {
           )
         })}
       </ol>
+
+      <Link to="/experience" className="mt-8 inline-flex items-center gap-1.5 text-sm font-bold text-brand transition-all hover:gap-2.5">
+        Full experience, education &amp; awards <ArrowRight className="h-4 w-4" />
+      </Link>
     </div>
   )
 }

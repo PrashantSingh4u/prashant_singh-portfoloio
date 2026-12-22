@@ -1,10 +1,11 @@
 import { motion } from 'framer-motion'
-import { ArrowRight, Check, Code2, FolderOpen, GraduationCap, Trophy } from 'lucide-react'
+import { ArrowRight, Check, Code2, FolderOpen, Globe, GraduationCap, Trophy } from 'lucide-react'
 import { DotGrid, Swoosh } from './Decor'
+import { Link } from '../router'
 import { aboutPoints, stats } from '../data'
 import photo from '../assets/prashantpic.jpeg'
 
-const statIcons = { cap: GraduationCap, folder: FolderOpen, trophy: Trophy, code: Code2 }
+const statIcons = { cap: GraduationCap, folder: FolderOpen, trophy: Trophy, code: Code2, globe: Globe }
 
 const reveal = {
   initial: { opacity: 0, y: 30 },
@@ -13,7 +14,7 @@ const reveal = {
   transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
 }
 
-export default function About() {
+export default function About({ showMore = false }) {
   return (
     <section id="about" className="relative py-14 lg:py-16">
       <Swoosh className="pointer-events-none absolute top-0 left-0 -z-10 hidden h-[520px] w-[150px] md:block lg:w-[210px]" />
@@ -52,9 +53,16 @@ export default function About() {
               </li>
             ))}
           </ul>
-          <a href="#contact" className="btn-outline-brand mt-7">
-            Let&apos;s Connect <ArrowRight className="h-4 w-4" />
-          </a>
+          <div className="mt-7 flex flex-wrap items-center gap-4">
+            <Link to="/contact" className="btn-outline-brand">
+              Let&apos;s Connect <ArrowRight className="h-4 w-4" />
+            </Link>
+            {showMore && (
+              <Link to="/about" className="text-sm font-semibold text-zinc-600 underline-offset-4 hover:text-brand hover:underline">
+                More about me
+              </Link>
+            )}
+          </div>
         </motion.div>
 
         {/* Stats */}

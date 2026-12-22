@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, X } from 'lucide-react'
-import { GithubIcon } from './Icons'
+import { ArrowRight, ArrowUpRight, Check, X } from 'lucide-react'
 import ProjectArt from './ProjectArt'
-import { profile, projects } from '../data'
+import { Link } from '../router'
+import { projects } from '../data'
 
 const FEATURED_COUNT = 3
 
-function Preview({ project, className = '' }) {
+export function ProjectPreview({ project, className = '' }) {
   return (
     <div className={`relative overflow-hidden bg-zinc-100 ${className}`}>
       {project.image ? (
@@ -41,7 +41,7 @@ function ProjectCard({ project, onOpen, index }) {
       className="group flex flex-col overflow-hidden rounded-2xl bg-white text-ink shadow-xl ring-1 ring-white/10 transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl hover:shadow-brand/25"
     >
       <button type="button" onClick={() => onOpen(project)} className="block text-left" aria-label={`Open ${project.title} details`}>
-        <Preview project={project} className="aspect-[16/9]" />
+        <ProjectPreview project={project} className="aspect-[16/9]" />
       </button>
       <div className="flex flex-1 flex-col p-4">
         <h3 className="text-lg font-bold">{project.title}</h3>
@@ -114,7 +114,7 @@ function ProjectModal({ project, onClose }) {
               <X className="h-4 w-4" />
             </button>
 
-            <Preview project={project} className="aspect-[16/8]" />
+            <ProjectPreview project={project} className="aspect-[16/8]" />
 
             <div className="p-6 sm:p-8">
               <span className="eyebrow">{project.subtitle}</span>
@@ -163,11 +163,9 @@ function ProjectModal({ project, onClose }) {
 
 export default function Projects() {
   const [selected, setSelected] = useState(null)
-  const [showAll, setShowAll] = useState(false)
   const closeModal = useCallback(() => setSelected(null), [])
 
   const featured = projects.slice(0, FEATURED_COUNT)
-  const more = projects.slice(FEATURED_COUNT)
 
   return (
     <section id="projects" className="relative py-12 lg:py-16">
@@ -193,10 +191,9 @@ export default function Projects() {
               <p className="mt-4 max-w-xs text-[15px] leading-relaxed text-zinc-300">
                 Real products with real users: two of them live on the web today.
               </p>
-              <button type="button" onClick={() => setShowAll((v) => !v)} className="btn-primary mt-7" aria-expanded={showAll}>
-                {showAll ? 'Show Less' : 'Explore All Projects'}
-                {showAll ? <ChevronDown className="h-4 w-4 rotate-180" /> : <ArrowRight className="h-4 w-4" />}
-              </button>
+              <Link to="/projects" className="btn-primary mt-7">
+                Explore All Projects <ArrowRight className="h-4 w-4" />
+              </Link>
             </motion.div>
 
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -205,42 +202,6 @@ export default function Projects() {
               ))}
             </div>
           </div>
-
-          <AnimatePresence initial={false}>
-            {showAll && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: 'auto' }}
-                exit={{ opacity: 0, height: 0 }}
-                transition={{ duration: 0.4 }}
-                className="relative overflow-hidden"
-              >
-                <div className="grid pt-5 lg:grid-cols-[0.9fr_2.6fr] lg:gap-8">
-                  <div className="hidden lg:block" />
-                  <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                    {more.map((p, i) => (
-                      <ProjectCard key={p.id} project={p} index={i} onOpen={setSelected} />
-                    ))}
-                    <a
-                      href={profile.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group flex min-h-[260px] flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-white/20 p-6 text-center transition-colors hover:border-brand hover:bg-white/5"
-                    >
-                      <span className="grid h-14 w-14 place-items-center rounded-full bg-white/10 transition-colors group-hover:bg-brand">
-                        <GithubIcon className="h-7 w-7" />
-                      </span>
-                      <span className="text-lg font-bold">More on GitHub</span>
-                      <span className="text-sm text-zinc-400">Games, scrapers, hackathon builds and experiments</span>
-                      <span className="inline-flex items-center gap-1 text-sm font-bold text-brand">
-                        PrashantSingh4u <ArrowUpRight className="h-4 w-4" />
-                      </span>
-                    </a>
-                  </div>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
         </div>
       </div>
 

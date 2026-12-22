@@ -1,4 +1,6 @@
 // Brand icons (lucide no longer ships brand marks) and the site logo.
+import { Link } from '../router'
+import avatar from '../assets/avatar.webp'
 
 export const GithubIcon = (props) => (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
@@ -13,11 +15,11 @@ export const LinkedinIcon = (props) => (
 )
 
 export const Logo = ({ className = '' }) => (
-  <a href="#home" className={`group inline-flex items-center gap-2.5 ${className}`} aria-label="Prashant Singh, home">
-    <span className="relative grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-brand to-brand-700 font-heading text-lg font-black text-white shadow-md shadow-brand/30 transition-transform duration-300 group-hover:-rotate-6">
-      P
-      <span className="absolute -right-1 -bottom-1 h-3 w-3 rounded-full border-2 border-white bg-brand" />
+  <Link to="/" className={`group inline-flex items-center gap-2.5 ${className}`} aria-label="Prashant Singh, home">
+    <span className="relative h-10 w-10 shrink-0 rounded-full bg-gradient-to-br from-brand to-brand-700 p-[2px] shadow-md shadow-brand/30 transition-transform duration-300 group-hover:scale-105">
+      <img src={avatar} alt="" width="40" height="40" className="h-full w-full rounded-full border-2 border-white object-cover" />
+      <span className="absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full border-2 border-white bg-brand" />
     </span>
     <span className="font-heading text-xl font-extrabold tracking-tight">Prashant</span>
-  </a>
+  </Link>
 )

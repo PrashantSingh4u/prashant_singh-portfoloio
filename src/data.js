@@ -15,7 +15,7 @@ export const profile = {
     ['Hackathon', 'Winner'],
   ],
   tagline:
-    'Passionate about building intelligent web applications, writing clean code, and shipping real products that people use every day.',
+    'I build web products end to end, from the database to the UI. Two of them, Nokbyte and JobNed, are live on the web today.',
   email: 'singhprashant8593@gmail.com',
   phone: '+91 95559 90193',
   phoneHref: 'tel:+919555990193',
@@ -24,6 +24,17 @@ export const profile = {
   linkedin: 'https://www.linkedin.com/in/prashant-singh-4u/',
   resume: '/Prashant_Singh_Resume.pdf',
 }
+
+// Site pages: used by the navbar, footer and browser-tab titles.
+export const pages = [
+  { path: '/', label: 'Home', title: 'Prashant Singh | Portfolio' },
+  { path: '/about', label: 'About', title: 'About | Prashant Singh' },
+  { path: '/skills', label: 'Skills', title: 'Skills | Prashant Singh' },
+  { path: '/projects', label: 'Projects', title: 'Projects | Prashant Singh' },
+  { path: '/experience', label: 'Experience', title: 'Experience | Prashant Singh' },
+  { path: '/linkedin', label: 'LinkedIn', title: 'LinkedIn | Prashant Singh' },
+  { path: '/contact', label: 'Contact', title: 'Contact | Prashant Singh' },
+]
 
 // Shown in the LinkedIn profile frame (mirrors the public LinkedIn profile).
 export const linkedinProfile = {
@@ -37,17 +48,17 @@ export const linkedinProfile = {
 }
 
 export const aboutPoints = [
-  'Passionate about Coding & Innovation',
-  'Shipping live products used by real businesses',
-  'Always Eager to Learn',
-  'Open to New Opportunities',
+  'Building JobNed and client platforms at Alightway',
+  'Shipped Nokbyte and JobNed to production',
+  'Won the Kalpathon hackathon (BBDU × IEEE)',
+  'B.Tech CSE at BBDU, graduating in 2027',
 ]
 
 export const stats = [
   { value: '7.8', label: 'CGPA', icon: 'cap' },
   { value: '5+', label: 'Projects', icon: 'folder' },
   { value: '4', label: 'Awards & Honors', icon: 'trophy' },
-  { value: '∞', label: 'Learning Never Stops', icon: 'code' },
+  { value: '2', label: 'Live Products', icon: 'globe' },
 ]
 
 export const skills = [
@@ -180,10 +191,10 @@ export const journey = [
     points: ['Operating Systems, Data Structures, AI, Software Engineering, Networking, Databases, Web Technologies.'],
   },
   {
-    title: 'Building Real-World Products',
-    period: 'Always',
-    icon: 'rocket',
-    points: ['Nokbyte, JobNed, Yojna Mitra and more: ideas shipped as live products.'],
+    title: 'Hackathons',
+    period: 'Alongside college',
+    icon: 'trophy',
+    points: ['Won Kalpathon (BBDU × IEEE), placed Top 5 at the Ivedx Code Hackathon, and reached the IIT Patna Hackathon finals.'],
   },
   {
     title: 'Intermediate · HAL School Korwa, Amethi',
@@ -214,4 +225,82 @@ export const awards = [
     org: 'School',
     text: 'Won the school science exhibition, where the habit of building things started.',
   },
+]
+
+// ---------- Detailed content for the individual pages ----------
+
+export const education = [
+  {
+    school: 'Babu Banarasi Das University',
+    place: 'Lucknow, India',
+    degree: 'B.Tech, Computer Science Engineering',
+    period: 'Aug 2023 – Jul 2027',
+    score: 'CGPA 7.8',
+    courses: [
+      'Operating Systems',
+      'Data Structures',
+      'Artificial Intelligence',
+      'Software Engineering',
+      'Networking',
+      'Databases',
+      'Web Technologies',
+    ],
+  },
+  {
+    school: 'HAL School Korwa',
+    place: 'Amethi, Uttar Pradesh',
+    degree: 'Intermediate (Class XII)',
+    period: 'Apr 2022 – Feb 2023',
+    score: '72%',
+    courses: ['Mathematics', 'Physics', 'Chemistry'],
+  },
+]
+
+export const work = {
+  company: 'Alightway Solutions Pvt. Ltd.',
+  role: 'Web Developer',
+  period: 'June 2026 – Present',
+  points: [
+    'Develop and maintain JobNed, a recruitment platform: candidate and employer workflows, bulk interview scheduling and Razorpay payment integration.',
+    'Built enterprise CRM modules and scalable backend APIs for production platforms including InspiGlow, InspiJet and regional real-estate websites.',
+    'Optimised web applications across frontend and backend for sub-second load times, SEO and reliable database operations.',
+  ],
+  products: ['JobNed', 'InspiGlow', 'InspiJet', 'Real-estate websites', 'CRM modules'],
+  tech: ['Astro', 'Cloudflare Workers / D1', 'Node.js', 'PHP', 'JavaScript', 'Firebase', 'Tailwind CSS', 'REST APIs'],
+}
+
+// Full skills summary from the resume, plus tools used in shipped projects.
+export const skillGroups = [
+  { title: 'Languages', icon: 'code', items: ['Python', 'JavaScript', 'TypeScript', 'Java', 'C++', 'SQL', 'PHP'] },
+  { title: 'Frameworks', icon: 'atom', items: ['React.js', 'Node.js', 'Express.js', 'Django', 'Astro', 'Tailwind CSS'] },
+  { title: 'Databases', icon: 'database', items: ['PostgreSQL', 'MySQL', 'SQLite', 'MongoDB', 'Cloudflare D1', 'Drizzle ORM', 'Firebase'] },
+  { title: 'Cloud & APIs', icon: 'cloud', items: ['Cloudflare Workers', 'REST APIs', 'Razorpay API', 'Gemini API', 'Google Translate API', 'Chrome Extension APIs'] },
+  { title: 'Tools', icon: 'github', items: ['Git', 'GitHub', 'Docker', 'Postman', 'VS Code'] },
+  { title: 'Core CS', icon: 'layers', items: ['Data Structures & Algorithms', 'OOP', 'DBMS', 'Operating Systems', 'Computer Networks'] },
+  {
+    title: 'Analytics',
+    icon: 'chart',
+    items: [
+      'Excel',
+      'Power BI',
+      'Google Sheets',
+      'KPI Tracking',
+      'Reporting',
+      'Dashboarding',
+      'Data Analysis',
+      'Campaign Analytics',
+      'Campaign Optimization',
+      'CTR / CPC / CPM',
+      'Quality Assurance',
+    ],
+  },
+]
+
+// Where each part of the stack has actually been used.
+export const skillUsage = [
+  { name: 'JobNed', where: 'Recruitment platform & ATS', tech: ['Astro.js', 'TypeScript', 'Cloudflare Workers', 'D1 / SQLite', 'Drizzle ORM', 'Razorpay API', 'Tailwind CSS'] },
+  { name: 'Nokbyte', where: 'QR & NFC review SaaS', tech: ['Astro', 'Analytics dashboard', 'AI review replies'] },
+  { name: 'Yojna Mitra', where: 'Government scheme eligibility', tech: ['React.js', 'Node.js', 'PostgreSQL', 'Gemini API', 'Google Translate API', 'NLP'] },
+  { name: 'AI Blog Summarizer', where: 'Chrome extension', tech: ['JavaScript', 'Chrome Extension APIs', 'NLP'] },
+  { name: 'Alightway Solutions', where: 'CRM modules & client platforms', tech: ['Node.js', 'PHP', 'JavaScript', 'Firebase', 'Tailwind CSS', 'REST APIs'] },
 ]

@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
-import { Atom, BarChart3, Code2, Database, Layers } from 'lucide-react'
+import { ArrowRight, Atom, BarChart3, Code2, Database, Layers } from 'lucide-react'
 import { GithubIcon } from './Icons'
+import { Link } from '../router'
 import { skills } from '../data'
 
 const icons = { code: Code2, atom: Atom, database: Database, github: GithubIcon, layers: Layers, chart: BarChart3 }
@@ -52,6 +53,12 @@ export default function Skills() {
               </motion.div>
             )
           })}
+        </div>
+
+        <div className="mt-8 text-center">
+          <Link to="/skills" className="inline-flex items-center gap-1.5 text-sm font-bold text-brand hover:gap-2.5 transition-all">
+            See every skill and where I&apos;ve used it <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
       </div>
     </section>

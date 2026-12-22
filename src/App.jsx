@@ -1,29 +1,47 @@
+import { useEffect } from 'react'
+import { motion } from 'framer-motion'
 import ScrollProgress from './components/ScrollProgress'
 import Navbar from './components/Navbar'
-import Hero from './components/Hero'
-import About from './components/About'
-import Skills from './components/Skills'
-import Projects from './components/Projects'
-import Experience from './components/Experience'
-import LinkedInProfile from './components/LinkedInProfile'
-import Contact from './components/Contact'
 import Footer from './components/Footer'
 import AIAssistant from './components/AIAssistant'
+import HomePage from './pages/HomePage'
+import AboutPage from './pages/AboutPage'
+import SkillsPage from './pages/SkillsPage'
+import ProjectsPage from './pages/ProjectsPage'
+import ExperiencePage from './pages/ExperiencePage'
+import LinkedInPage from './pages/LinkedInPage'
+import ContactPage from './pages/ContactPage'
+import NotFoundPage from './pages/NotFoundPage'
+import { useRouter } from './router-context'
+import { pages } from './data'
+
+const routes = {
+  '/': HomePage,
+  '/about': AboutPage,
+  '/skills': SkillsPage,
+  '/projects': ProjectsPage,
+  '/experience': ExperiencePage,
+  '/linkedin': LinkedInPage,
+  '/contact': ContactPage,
+}
 
 export default function App() {
+  const { path } = useRouter()
+  const Page = routes[path] ?? NotFoundPage
+
+  useEffect(() => {
+    const page = pages.find((p) => p.path === path)
+    document.title = page ? page.title : 'Page not found | Prashant Singh'
+  }, [path])
+
   return (
     <div className="relative isolate min-h-screen overflow-x-clip">
       <ScrollProgress />
       <Navbar />
-      <main>
-        <Hero />
-        <About />
-        <Skills />
-        <Projects />
-        <Experience />
-        <LinkedInProfile />
-        <Contact />
-      </main>
+      {/* Opacity only: a transform here would trap the fixed-position project modal. */}
+      <motion.main key={path} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35 }}>
+        <Page />
+      </motion.main>
       <Footer />
       <AIAssistant />
     </div>
