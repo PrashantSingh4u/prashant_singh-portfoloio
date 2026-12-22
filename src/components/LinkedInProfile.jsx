@@ -116,7 +116,7 @@ function BrowserFrame() {
             <img
               src={photo}
               alt="Prashant Singh's LinkedIn profile photo"
-              loading="lazy"
+              decoding="async"
               className="absolute bottom-0 left-[4%] aspect-square w-[22%] translate-y-1/2 rounded-full border-4 border-white object-cover object-[50%_30%] shadow-md"
             />
           </div>

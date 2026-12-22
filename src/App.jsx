@@ -13,7 +13,7 @@ import LinkedInPage from './pages/LinkedInPage'
 import ContactPage from './pages/ContactPage'
 import NotFoundPage from './pages/NotFoundPage'
 import { useRouter } from './router-context'
-import { pages } from './data'
+import { pages, siteUrl } from './data'
 
 const routes = {
   '/': HomePage,
@@ -32,6 +32,11 @@ export default function App() {
   useEffect(() => {
     const page = pages.find((p) => p.path === path)
     document.title = page ? page.title : 'Page not found | Prashant Singh'
+    // Keep the prerendered head tags in step when navigating inside the site.
+    if (page) {
+      document.querySelector('meta[name="description"]')?.setAttribute('content', page.description)
+      document.querySelector('link[rel="canonical"]')?.setAttribute('href', siteUrl + (page.path === '/' ? '/' : page.path))
+    }
   }, [path])
 
   return (

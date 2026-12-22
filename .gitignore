@@ -25,3 +25,6 @@ dist-ssr
 
 # Backup of the previous design (not deployed)
 old-design-backup
+
+.vercel
+.env*

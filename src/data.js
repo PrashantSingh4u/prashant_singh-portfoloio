@@ -25,15 +25,60 @@ export const profile = {
   resume: '/Prashant_Singh_Resume.pdf',
 }
 
-// Site pages: used by the navbar, footer and browser-tab titles.
+export const siteUrl = 'https://prashant4u.in'
+
+// Site pages: used by the navbar, footer, browser-tab titles, and the
+// prerender script (scripts/prerender.mjs) for search titles, descriptions and the sitemap.
 export const pages = [
-  { path: '/', label: 'Home', title: 'Prashant Singh | Portfolio' },
-  { path: '/about', label: 'About', title: 'About | Prashant Singh' },
-  { path: '/skills', label: 'Skills', title: 'Skills | Prashant Singh' },
-  { path: '/projects', label: 'Projects', title: 'Projects | Prashant Singh' },
-  { path: '/experience', label: 'Experience', title: 'Experience | Prashant Singh' },
-  { path: '/linkedin', label: 'LinkedIn', title: 'LinkedIn | Prashant Singh' },
-  { path: '/contact', label: 'Contact', title: 'Contact | Prashant Singh' },
+  {
+    path: '/',
+    label: 'Home',
+    title: 'Prashant Singh | Full-Stack Web Developer, Lucknow',
+    description:
+      'Portfolio of Prashant Singh, full-stack web developer at Alightway Solutions and B.Tech CSE student at BBDU, Lucknow. Builder of Nokbyte and JobNed.',
+  },
+  {
+    path: '/about',
+    label: 'About',
+    title: 'About Prashant Singh | Web Developer & CSE Student',
+    description:
+      'About Prashant Singh: web developer at Alightway Solutions, B.Tech CSE at Babu Banarasi Das University (CGPA 7.8) and winner of the Kalpathon hackathon.',
+  },
+  {
+    path: '/skills',
+    label: 'Skills',
+    title: 'Skills | Prashant Singh: React, Node.js, Astro, Cloudflare',
+    description:
+      'Skills of Prashant Singh: Python, JavaScript, TypeScript, React, Node.js, Astro, Cloudflare Workers, PostgreSQL and more, with the projects each was used in.',
+  },
+  {
+    path: '/projects',
+    label: 'Projects',
+    title: 'Projects | Prashant Singh: Nokbyte, JobNed, Yojna Mitra',
+    description:
+      'Projects by Prashant Singh: Nokbyte, a QR and NFC Google review SaaS; JobNed, an AI recruitment platform; Yojna Mitra; and an AI blog summarizer extension.',
+  },
+  {
+    path: '/experience',
+    label: 'Experience',
+    title: 'Experience | Prashant Singh, Web Developer at Alightway',
+    description:
+      'Work experience, education and awards of Prashant Singh: web developer at Alightway Solutions, B.Tech CSE at BBDU, Kalpathon winner and IIT Patna finalist.',
+  },
+  {
+    path: '/linkedin',
+    label: 'LinkedIn',
+    title: 'LinkedIn | Prashant Singh',
+    description:
+      'Connect with Prashant Singh on LinkedIn: web developer at Alightway Solutions Pvt. Ltd., based in Lucknow, Uttar Pradesh, India.',
+  },
+  {
+    path: '/contact',
+    label: 'Contact',
+    title: 'Contact Prashant Singh | Hire a Full-Stack Developer',
+    description:
+      'Contact Prashant Singh for web development projects, freelance work or collaboration. Send a message, email singhprashant8593@gmail.com or call.',
+  },
 ]
 
 // Shown in the LinkedIn profile frame (mirrors the public LinkedIn profile).

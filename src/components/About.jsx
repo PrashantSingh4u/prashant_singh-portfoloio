@@ -25,7 +25,7 @@ export default function About({ showMore = false }) {
         <motion.div {...reveal} className="relative mx-auto w-full max-w-[300px]">
           <div className="absolute inset-0 translate-x-3 translate-y-3 rounded-[28px] bg-gradient-to-br from-brand to-brand-600" />
           <div className="relative overflow-hidden rounded-[28px] border-[6px] border-white bg-brand-50 shadow-xl">
-            <img src={photo} alt="Prashant Singh" className="aspect-[4/5] w-full object-cover object-[50%_25%]" loading="lazy" />
+            <img src={photo} alt="Prashant Singh" className="aspect-[4/5] w-full object-cover object-[50%_25%]" decoding="async" />
             <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/45 to-transparent" />
             <span className="absolute right-4 bottom-3 -rotate-6 font-script text-4xl font-bold text-white drop-shadow-md">
               Developer

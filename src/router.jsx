@@ -10,8 +10,9 @@ function scrollAfterNavigate(hash) {
   })
 }
 
-export function RouterProvider({ children }) {
-  const [path, setPath] = useState(() => normalizePath(window.location.pathname))
+// initialPath is only passed when prerendering pages at build time (no window there).
+export function RouterProvider({ children, initialPath }) {
+  const [path, setPath] = useState(() => normalizePath(initialPath ?? window.location.pathname))
 
   useEffect(() => {
     const onPop = () => setPath(normalizePath(window.location.pathname))

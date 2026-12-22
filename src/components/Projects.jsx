@@ -14,7 +14,9 @@ export function ProjectPreview({ project, className = '' }) {
         <img
           src={project.image}
           alt={`${project.title} website screenshot`}
-          loading="lazy"
+          width="960"
+          height="540"
+          decoding="async"
           className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
         />
       ) : (
